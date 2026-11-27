@@ -52,7 +52,12 @@ namespace MidnightProtocol.Player
             crosshair.rectTransform.sizeDelta = Vector2.one * (hasTarget ? 6f : 4f);
             crosshair.color = hasTarget ? new Color(1f, 0.83f, 0.47f) : Color.white;
             var binding = target is IPrimaryClickInteractable ? "[E / ЛКМ]" : "[E]";
-            prompt.text = hasTarget ? $"{binding} {target.InteractionPrompt}" : string.Empty;
+            prompt.text = hasTarget ? $"{binding} {target.InteractionPrompt}" : Inventory.HeldItem?.Kind switch
+            {
+                HandItemKind.BoxRegular => "Наведитесь на жёлтую метку на стеллаже и нажмите E",
+                HandItemKind.BoxMeat => "Наведитесь на свободное место на мясной витрине и нажмите E",
+                _ => string.Empty
+            };
         }
 
         private bool ApplyInteraction(IInteractable target)

@@ -28,6 +28,9 @@ namespace MidnightProtocol.AI
         private Vector3 destination;
         private Vector3 sampledDestination;
         private ItemType[] order;
+        private ShelfSlot stock;
+        private int desiredCount;
+        private GameObject carriedProduct;
         private float nextPathAttempt;
         private float stateStarted;
         private bool hasDestination;
@@ -51,7 +54,7 @@ namespace MidnightProtocol.AI
         }
 
         internal bool TryStart(CheckoutCounter checkout, HallOccupancyTracker tracker, Vector3 entrance,
-            Vector3 shelfPoint, Vector3 registerPoint, Vector3 exitPoint, ItemType[] basket)
+            Vector3 shelfPoint, Vector3 registerPoint, Vector3 exitPoint, ShelfSlot shelfStock, int basketSize)
         {
             if (!agent.isOnNavMesh)
                 return false;
@@ -61,7 +64,8 @@ namespace MidnightProtocol.AI
             shelf = shelfPoint;
             register = registerPoint;
             exit = exitPoint;
-            order = basket;
+            stock = shelfStock;
+            desiredCount = basketSize;
             occupancy.Register(transform);
             MoveTo(CustomerState.Enter, entrance);
             return true;
@@ -84,19 +88,25 @@ namespace MidnightProtocol.AI
                     break;
                 case CustomerState.Shelf:
                     if (Arrived())
+                    {
+                        Face(stock.transform.position);
                         ChangeState(CustomerState.Pick);
+                    }
                     break;
                 case CustomerState.Pick:
-                    if (Time.time - stateStarted >= 0.65f)
+                    if (Time.time - stateStarted >= 0.65f && stock.TryTake(desiredCount, out order))
+                    {
+                        carriedProduct = stock.CreateProductVisual(transform);
+                        carriedProduct.name = "CarriedProduct";
+                        carriedProduct.transform.localPosition = new Vector3(0.20f, 0.97f, 0.21f);
                         MoveTo(CustomerState.Register, register);
+                    }
                     break;
                 case CustomerState.Register:
                     if (Arrived() && counter.TryBeginService(order))
                     {
-                        var facing = counter.transform.position - transform.position;
-                        facing.y = 0f;
-                        if (facing.sqrMagnitude > 0.01f)
-                            transform.rotation = Quaternion.LookRotation(facing);
+                        Face(counter.transform.position);
+                        Destroy(carriedProduct);
                         waitingForService = true;
                         counter.ServiceCompleted += OnServiceCompleted;
                         ChangeState(CustomerState.Wait);
@@ -120,6 +130,14 @@ namespace MidnightProtocol.AI
                         Destroy(gameObject);
                     break;
             }
+        }
+
+        private void Face(Vector3 position)
+        {
+            var facing = position - transform.position;
+            facing.y = 0f;
+            if (facing.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.LookRotation(facing);
         }
 
         private void OnServiceCompleted()

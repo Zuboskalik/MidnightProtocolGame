@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MidnightProtocol.Events;
 using MidnightProtocol.Player;
 using UnityEngine;
@@ -11,15 +12,23 @@ namespace MidnightProtocol.Store
         [SerializeField, RequiredReference] private GameObject productModel;
         [SerializeField, RequiredReference] private HallOccupancyTracker occupancy;
         [SerializeField, RequiredReference] private ShelfStockedEventChannelSO onShelfStocked;
+        [SerializeField] private bool restockable = true;
+        [SerializeField, Min(0)] private int initialStock;
+        [SerializeField] private Vector3[] productPositions = { Vector3.zero };
+
+        private readonly List<GameObject> products = new();
 
         public ItemType AllowedItemType => allowedItemType;
-        public bool IsStocked { get; private set; }
-        public string InteractionPrompt => "Выложить товар";
+        public int StockCount => products.Count;
+        public bool IsStocked => StockCount >= productPositions.Length;
+        public string InteractionPrompt => allowedItemType == ItemType.MeatTray ? "Выложить мясо" : "Пополнить полку";
+
+        private void Awake() => FillTo(Mathf.Min(initialStock, productPositions.Length));
 
         public bool CanInteract(PlayerInteractor interactor)
         {
             var item = interactor.Inventory.HeldItem;
-            return !IsStocked && item != null &&
+            return restockable && !IsStocked && item != null &&
                 item.Kind == (allowedItemType == ItemType.MeatTray ? HandItemKind.BoxMeat : HandItemKind.BoxRegular);
         }
 
@@ -28,10 +37,40 @@ namespace MidnightProtocol.Store
             if (!CanInteract(interactor) || !interactor.Inventory.TryConsume(interactor.Inventory.HeldItem))
                 return;
 
-            Instantiate(productModel, display);
-            IsStocked = true;
+            FillTo(productPositions.Length);
             onShelfStocked.Raise(new ShelfStockPayload(
                 allowedItemType, occupancy.ActiveCustomersInHall, display.position));
+        }
+
+        public bool TryTake(int count, out ItemType[] basket)
+        {
+            basket = null;
+            if (count <= 0 || StockCount < count)
+                return false;
+
+            basket = new ItemType[count];
+            for (var index = 0; index < count; index++)
+            {
+                var last = products.Count - 1;
+                var product = products[last];
+                products.RemoveAt(last);
+                product.SetActive(false);
+                Destroy(product);
+                basket[index] = allowedItemType;
+            }
+            return true;
+        }
+
+        public GameObject CreateProductVisual(Transform parent) => Instantiate(productModel, parent, false);
+
+        private void FillTo(int count)
+        {
+            while (products.Count < count)
+            {
+                var product = CreateProductVisual(display);
+                product.transform.localPosition = productPositions[products.Count];
+                products.Add(product);
+            }
         }
     }
 }

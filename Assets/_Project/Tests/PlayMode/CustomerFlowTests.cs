@@ -69,6 +69,9 @@ namespace MidnightProtocol.Tests
             Assert.That(customer.State, Is.EqualTo(CustomerState.Enter));
             Assert.That(occupancy.ActiveCustomersInHall, Is.Zero);
             var agent = customer.GetComponent<NavMeshAgent>();
+            var stock = greybox.Find("SalesFloor/ShelfRow01/StockSlot01").GetComponent<ShelfSlot>();
+            var initialStock = stock.StockCount;
+            Assert.That(initialStock, Is.GreaterThanOrEqualTo(2));
             agent.speed = 9f;
             agent.acceleration = 22f;
 
@@ -79,6 +82,9 @@ namespace MidnightProtocol.Tests
             Assert.That(occupancy.ActiveCustomersInHall, Is.EqualTo(1));
             Assert.That(Vector3.Distance(customer.transform.position, greybox.Find("CustomerRoutes/WestShelf").position),
                 Is.LessThan(0.4f));
+            yield return Until(() => customer.State == CustomerState.Register, "забор товара с полки");
+            Assert.That(stock.StockCount, Is.EqualTo(initialStock - 2));
+            Assert.That(customer.transform.Find("CarriedProduct"), Is.Not.Null);
             yield return Until(() => customer.State == CustomerState.Wait, "касса");
             Assert.That(occupancy.ActiveCustomersInHall, Is.Zero);
             Assert.That(counter.RemainingOnBelt, Is.EqualTo(2));

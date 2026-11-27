@@ -17,6 +17,7 @@ namespace MidnightProtocol.AI
         [SerializeField, RequiredReference] private Transform registerPoint;
         [SerializeField, RequiredReference] private Transform exitPoint;
         [SerializeField] private Transform[] shelfPoints;
+        [SerializeField] private ShelfSlot[] shelfStock = System.Array.Empty<ShelfSlot>();
         [SerializeField] private CustomerType[] schedule;
         [SerializeField] private SubtitleEventChannelSO onSubtitleRequested;
         [SerializeField, Min(0f)] private float spawnInterval = 8f;
@@ -44,6 +45,11 @@ namespace MidnightProtocol.AI
             if (AdmissionClosed || ActiveCustomer != null || SpawnedCount >= ScheduledCount || !entranceDoor.IsOpen)
                 return false;
 
+            var desiredCount = SpawnedCount % 2 == 0 ? 2 : 3;
+            var shelfIndex = FindStockedShelf(desiredCount);
+            if (shelfIndex < 0)
+                return false;
+
             var prefab = schedule[SpawnedCount] == CustomerType.BlackCoat ? blackCoat : normal;
             var navigation = prefab.GetComponent<NavMeshAgent>();
             var filter = new NavMeshQueryFilter { agentTypeID = navigation.agentTypeID, areaMask = navigation.areaMask };
@@ -52,12 +58,8 @@ namespace MidnightProtocol.AI
 
             var customer = Instantiate(prefab, spawn.position, spawnPoint.rotation, transform);
             customer.SetSubtitleChannel(onSubtitleRequested);
-            var order = SpawnedCount % 2 == 0
-                ? new[] { ItemType.RegularGoods, ItemType.RegularGoods }
-                : new[] { ItemType.RegularGoods, ItemType.RegularGoods, ItemType.RegularGoods };
-            var shelf = shelfPoints[SpawnedCount % shelfPoints.Length];
-            if (!customer.TryStart(counter, occupancy, entrancePoint.position, shelf.position,
-                    registerPoint.position, exitPoint.position, order))
+            if (!customer.TryStart(counter, occupancy, entrancePoint.position, shelfPoints[shelfIndex].position,
+                    registerPoint.position, exitPoint.position, shelfStock[shelfIndex], desiredCount))
             {
                 Destroy(customer.gameObject);
                 return false;
@@ -68,6 +70,17 @@ namespace MidnightProtocol.AI
             SpawnedCount++;
             nextSpawn = Time.time + spawnInterval;
             return true;
+        }
+
+        private int FindStockedShelf(int desiredCount)
+        {
+            for (var offset = 0; offset < shelfStock.Length; offset++)
+            {
+                var index = (SpawnedCount + offset) % shelfStock.Length;
+                if (shelfStock[index].StockCount >= desiredCount)
+                    return index;
+            }
+            return -1;
         }
 
         public void StopAdmission() => AdmissionClosed = true;

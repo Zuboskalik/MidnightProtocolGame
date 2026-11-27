@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+using MidnightProtocol.AI;
 using MidnightProtocol.Events;
 using MidnightProtocol.Player;
 using MidnightProtocol.Store;
+using Unity.AI.Navigation;
 using Unity.Pipeline.Commands;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -19,6 +21,24 @@ namespace MidnightProtocol.Editor
         private const string ScenePath = "Assets/_Project/Scenes/Store_Shift01.unity";
         private const string Art = "Assets/_Project/Art/";
         private const string Events = "Assets/_Project/Data/Events/";
+
+        [CliCommand("mp.setup-shelves", "Настраивает запас, выкладку и забор товаров с полок.",
+            Effect = CommandEffect.Idempotent)]
+        internal static object BuildShelves()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Настройка полок доступна в режиме редактирования.");
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.isLoaded)
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            var root = scene.GetRootGameObjects().Single(go => go.name == "Greybox").transform;
+            SetupShelves(root, Load<GameObject>(Art + "Models/SM_Item_Can.fbx"),
+                Load<GameObject>(Art + "Models/SM_Item_MeatTray.fbx"), LayerMask.NameToLayer("Interactable"));
+            AssetDatabase.SaveAssets();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Не удалось сохранить {ScenePath}.");
+            return new { scene = ScenePath };
+        }
 
         [CliCommand("mp.setup-store", "Подключает интерактивные объекты магазина и каналы событий.")]
         internal static object Build()
@@ -78,39 +98,78 @@ namespace MidnightProtocol.Editor
             var sales = root.Find("SalesFloor");
             var occupancy = Ensure<HallOccupancyTracker>(sales);
             var channel = Load<ShelfStockedEventChannelSO>(Events + "OnShelfStocked.asset");
+            var marker = PS1Materials.Solid("PS1_ShelfRefill", new Color32(228, 182, 61, 255));
+            var tierHeights = new[] { 0f, 0.64f, -0.64f };
+            var regularPositions = Enumerable.Range(0, 18)
+                .Select(index => new Vector3(0f, tierHeights[index / 6], -0.45f + 0.18f * (index % 6)))
+                .ToArray();
             for (var row = 0; row < 3; row++)
             {
                 var shelf = sales.Find($"ShelfRow{row + 1:D2}");
-                SetupSlot(shelf, "StockSlot01", new Vector3(0.40f, 1.71f, -1.18f),
-                    new Vector3(-0.20f, -0.08f, 0f), ItemType.RegularGoods, regular, occupancy, channel, layer);
-                SetupSlot(shelf, "StockSlot02", new Vector3(0.40f, 1.71f, 0.25f),
-                    new Vector3(-0.20f, -0.08f, 0f), ItemType.RegularGoods, regular, occupancy, channel, layer);
+                ConfigureBay("StockSlot01", 1, 10, canRestock: true);
+                ConfigureBay("StockSlot02", 2, 8, canRestock: true);
+                ConfigureBay("FrontStock", 0, 7, canRestock: false);
+                ConfigureBay("BackStock", 3, 9, canRestock: false);
+
+                void ConfigureBay(string name, int module, int initial, bool canRestock)
+                {
+                    var z = shelf.Find($"Module{module + 1:D2}").localPosition.z;
+                    var slot = SetupSlot(shelf, name, new Vector3(0.37f, 1.27f, z),
+                        new Vector3(-0.19f, -0.28f, 0f), ItemType.RegularGoods, regular, occupancy,
+                        channel, layer, canRestock, initial, regularPositions);
+                    if (!canRestock)
+                        return;
+
+                    var label = Child(slot, "RefillStripe", PrimitiveType.Cube);
+                    label.localPosition = new Vector3(-0.023f, -0.31f, 0f);
+                    label.localScale = new Vector3(0.025f, 0.065f, 1.1f);
+                    label.GetComponent<MeshRenderer>().sharedMaterial = marker;
+                    if (label.TryGetComponent<Collider>(out var collider))
+                        Object.DestroyImmediate(collider);
+                }
             }
 
             var department = sales.Find("MeatDepartment");
             SetupSlot(department, "MeatStockSlot01", new Vector3(11.06f, 0.89f, 9.38f),
-                new Vector3(0.22f, -0.05f, 0f), ItemType.MeatTray, meat, occupancy, channel, layer);
+                new Vector3(0.22f, -0.05f, 0f), ItemType.MeatTray, meat, occupancy, channel, layer,
+                true, 0, new[] { Vector3.zero });
             SetupSlot(department, "MeatStockSlot02", new Vector3(11.06f, 0.89f, 10.00f),
-                new Vector3(0.22f, -0.05f, 0f), ItemType.MeatTray, meat, occupancy, channel, layer);
+                new Vector3(0.22f, -0.05f, 0f), ItemType.MeatTray, meat, occupancy, channel, layer,
+                true, 0, new[] { Vector3.zero });
+
+            var spawner = root.GetComponentInChildren<CustomerSpawner>();
+            if (spawner != null)
+                CustomerSetupBuilder.ConfigureShelfStock(spawner, root);
         }
 
-        private static void SetupSlot(Transform parent, string name, Vector3 position, Vector3 displayOffset,
-            ItemType type, GameObject product, HallOccupancyTracker occupancy, ShelfStockedEventChannelSO channel, int layer)
+        private static Transform SetupSlot(Transform parent, string name, Vector3 position, Vector3 displayOffset,
+            ItemType type, GameObject product, HallOccupancyTracker occupancy, ShelfStockedEventChannelSO channel,
+            int layer, bool restockable, int initialStock, Vector3[] productPositions)
         {
             var slot = Child(parent, name);
             slot.gameObject.layer = layer;
             slot.localPosition = position;
-            Ensure<BoxCollider>(slot).size = new Vector3(0.10f, 0.24f, 0.31f);
+            if (restockable)
+            {
+                Ensure<BoxCollider>(slot).size = type == ItemType.RegularGoods
+                    ? new Vector3(0.10f, 1.08f, 1.20f)
+                    : new Vector3(0.12f, 0.29f, 0.53f);
+                Ensure<NavMeshModifier>(slot).ignoreFromBuild = true;
+            }
             var display = Child(slot, "Display");
             display.localPosition = displayOffset;
             Change(Ensure<ShelfSlot>(slot), s =>
             {
                 s.FindProperty("allowedItemType").intValue = (int)type;
+                s.FindProperty("restockable").boolValue = restockable;
+                s.FindProperty("initialStock").intValue = initialStock;
+                Vectors(s, "productPositions", productPositions);
                 Ref(s, "display", display);
                 Ref(s, "productModel", product);
                 Ref(s, "occupancy", occupancy);
                 Ref(s, "onShelfStocked", channel);
             });
+            return slot;
         }
 
         private static void SetupSpills(Transform sales, int layer)

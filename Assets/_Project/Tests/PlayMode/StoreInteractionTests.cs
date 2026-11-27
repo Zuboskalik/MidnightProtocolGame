@@ -14,6 +14,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace MidnightProtocol.Tests
 {
@@ -85,10 +86,19 @@ namespace MidnightProtocol.Tests
                 var slot = root.Find("SalesFloor/ShelfRow01/StockSlot01").GetComponent<ShelfSlot>();
                 var meatSlot = root.Find("SalesFloor/MeatDepartment/MeatStockSlot01").GetComponent<ShelfSlot>();
                 Assert.That(meatSlot.CanInteract(player), Is.False);
-                yield return Aim(new Vector3(5.45f, 0f, slot.transform.position.z), slot.transform.position);
+                var initialStock = slot.StockCount;
+                Assert.That(initialStock, Is.GreaterThan(0));
+                var display = slot.transform.Find("Display");
+                var can = display.GetChild(0).GetComponentInChildren<MeshRenderer>().bounds;
+                Assert.That(can.min.y, Is.EqualTo(0.99f).Within(0.015f));
+                Assert.That(can.max.x, Is.LessThan(slot.transform.parent.position.x + 0.31f));
+                var prompt = player.transform.Find("InteractionHud/Prompt").GetComponent<Text>();
+                yield return Aim(new Vector3(5.45f, 0f, slot.transform.position.z), slot.transform.position + Vector3.up * 0.35f);
+                Assert.That(prompt.text, Is.EqualTo("[E] Пополнить полку"));
                 yield return TapE();
                 Assert.That(slot.IsStocked, Is.True);
-                Assert.That(slot.transform.Find("Display").childCount, Is.EqualTo(1));
+                Assert.That(slot.StockCount, Is.GreaterThan(initialStock));
+                Assert.That(display.childCount, Is.EqualTo(slot.StockCount));
                 Assert.That(player.Inventory.HeldItem, Is.Null);
                 Assert.That(products, Has.Count.EqualTo(1));
                 Assert.That(products[0].ItemType, Is.EqualTo(ItemType.RegularGoods));

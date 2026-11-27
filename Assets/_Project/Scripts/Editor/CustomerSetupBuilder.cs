@@ -69,12 +69,24 @@ namespace MidnightProtocol.Editor
             for (var index = 0; index < lineup.Length; index++)
                 schedule.GetArrayElementAtIndex(index).intValue = (int)lineup[index];
             settings.ApplyModifiedPropertiesWithoutUndo();
+            ConfigureShelfStock(spawner, root);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
                 throw new InvalidOperationException($"Не удалось сохранить {ScenePath}.");
             SceneManager.SetActiveScene(scene);
             return new { scene = ScenePath, customers = lineup.Length, blackCoats = 2 };
+        }
+
+        internal static void ConfigureShelfStock(CustomerSpawner spawner, Transform root)
+        {
+            using var settings = new SerializedObject(spawner);
+            var stock = settings.FindProperty("shelfStock");
+            stock.arraySize = 2;
+            for (var index = 0; index < stock.arraySize; index++)
+                stock.GetArrayElementAtIndex(index).objectReferenceValue =
+                    Require<ShelfSlot>(root, $"SalesFloor/ShelfRow{index + 1:D2}/StockSlot01");
+            settings.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static CustomerAgent BuildPrefab(string name, string modelName, CustomerType type,
