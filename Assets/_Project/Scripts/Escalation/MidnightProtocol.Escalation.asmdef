@@ -1,0 +1,4 @@
+{
+    "name": "MidnightProtocol.Escalation",
+    "references": ["MidnightProtocol.Core", "MidnightProtocol.Events", "MidnightProtocol.Store", "MidnightProtocol.AI", "MidnightProtocol.Player", "Unity.InputSystem", "UnityEngine.UI"]
+}

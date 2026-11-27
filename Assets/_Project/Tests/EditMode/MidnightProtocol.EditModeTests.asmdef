@@ -1,7 +1,7 @@
 {
     "name": "MidnightProtocol.EditModeTests",
     "references": ["MidnightProtocol.Events", "MidnightProtocol.Rules", "MidnightProtocol.AI",
-        "MidnightProtocol.Player", "MidnightProtocol.Store"],
+        "MidnightProtocol.Player", "MidnightProtocol.Store", "MidnightProtocol.Escalation"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

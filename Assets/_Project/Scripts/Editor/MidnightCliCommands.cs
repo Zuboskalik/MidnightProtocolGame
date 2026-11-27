@@ -31,6 +31,7 @@ namespace MidnightProtocol.Editor
                 ("OnDoorOpened", typeof(VoidEventChannelSO)),
                 ("OnStorageScreamStarted", typeof(VoidEventChannelSO)),
                 ("OnShiftClosed", typeof(VoidEventChannelSO)),
+                ("OnShiftFailed", typeof(VoidEventChannelSO)),
                 ("OnItemScanned", typeof(ItemScannedEventChannelSO)),
                 ("OnSpillCleanAttempt", typeof(SpillCleanEventChannelSO)),
                 ("OnShelfStocked", typeof(ShelfStockedEventChannelSO)),

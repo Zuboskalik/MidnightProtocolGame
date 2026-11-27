@@ -1,4 +1,4 @@
 {
     "name": "MidnightProtocol.Rules",
-    "references": ["MidnightProtocol.Events", "MidnightProtocol.Player", "MidnightProtocol.Store", "MidnightProtocol.AI"]
+    "references": ["MidnightProtocol.Core", "MidnightProtocol.Events", "MidnightProtocol.Player", "MidnightProtocol.Store", "MidnightProtocol.AI"]
 }
