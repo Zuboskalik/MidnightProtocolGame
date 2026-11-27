@@ -13,6 +13,7 @@ namespace MidnightProtocol.Store
         [SerializeField, RequiredReference] private GameObject meatProduct;
         [SerializeField, RequiredReference] private ItemScannedEventChannelSO onItemScanned;
         [SerializeField] private CheckoutItem[] belt;
+        [SerializeField] private AudioSource scannerAudio;
         private readonly HashSet<CheckoutItem> pending = new();
 
         public event Action ServiceCompleted;
@@ -62,6 +63,8 @@ namespace MidnightProtocol.Store
 
             pending.Remove(item);
             item.Hide();
+            if (scannerAudio != null)
+                scannerAudio.PlayOneShot(scannerAudio.clip);
             var remaining = pending.Count;
             if (remaining == 0)
                 ServedCustomers++;

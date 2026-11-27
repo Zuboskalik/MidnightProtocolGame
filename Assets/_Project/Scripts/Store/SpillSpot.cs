@@ -10,6 +10,7 @@ namespace MidnightProtocol.Store
         [SerializeField, RequiredReference] private SpillCleanEventChannelSO onSpillCleanAttempt;
         [SerializeField] private Texture2D spillTexture;
         [SerializeField] private Color tint = Color.white;
+        [SerializeField] private AudioSource mopAudio;
 
         public SpillType SpillType => spillType;
         public float HoldDuration => 2f;
@@ -35,6 +36,8 @@ namespace MidnightProtocol.Store
                 return;
 
             var mop = interactor.Inventory.HeldItem.Kind == HandItemKind.RedMop ? MopType.RedMop : MopType.StandardMop;
+            if (mopAudio != null)
+                mopAudio.PlayOneShot(mopAudio.clip);
             onSpillCleanAttempt.Raise(new SpillCleanPayload(spillType, mop, transform.position));
         }
 

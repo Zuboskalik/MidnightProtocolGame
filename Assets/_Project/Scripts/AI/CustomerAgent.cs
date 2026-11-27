@@ -75,7 +75,7 @@ namespace MidnightProtocol.AI
                 case CustomerState.Enter:
                     if (Arrived())
                     {
-                        audioSource.PlayOneShot(doorChime, GamePreferences.Sfx);
+                        audioSource.PlayOneShot(doorChime);
                         onSubtitleRequested?.Raise(new SubtitlePayload("[Звонок двери]", 2f));
                         MoveTo(CustomerState.Shelf, shelf);
                     }
@@ -105,7 +105,7 @@ namespace MidnightProtocol.AI
                     if (!IsImpatient && CheckoutWaitSeconds >= 45f)
                     {
                         IsImpatient = true;
-                        audioSource.PlayOneShot(impatientKnock, GamePreferences.Sfx);
+                        audioSource.PlayOneShot(impatientKnock);
                         BecameImpatient?.Invoke();
                     }
                     break;

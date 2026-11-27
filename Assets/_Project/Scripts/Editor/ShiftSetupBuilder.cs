@@ -56,14 +56,6 @@ namespace MidnightProtocol.Editor
             for (var index = 0; index < spills.Length; index++)
                 spills[index].gameObject.SetActive(index == 0);
 
-            var audio = Ensure<AudioSource>(Child(greybox.Find("Storage"), "ScreamAudio").gameObject);
-            audio.transform.localPosition = new Vector3(3.13f, 1.10f, 12.6f);
-            audio.playOnAwake = false;
-            audio.spatialBlend = 1f;
-            audio.minDistance = 1.25f;
-            audio.maxDistance = 15f;
-            audio.volume = 0.84f;
-
             var result = greybox.GetComponentInChildren<ShiftFailureScreen>(true);
             BuildResult(result, complete);
             BuildSubtitles(shiftRoot, subtitles);
@@ -76,9 +68,6 @@ namespace MidnightProtocol.Editor
                 SetReference(p, "customers", customers);
                 SetReference(p, "entrance", greybox.Find("Entrance/EntryGlassDoor").GetComponent<DoorController>());
                 SetReference(p, "entranceLock", greybox.GetComponentInChildren<DoorLock>());
-                SetReference(p, "storageDoor", greybox.Find("Storage/StorageDoor").GetComponent<DoorController>());
-                SetReference(p, "storageLight", greybox.Find("Storage/StorageLightSwitch").GetComponent<LightSwitch>());
-                SetReference(p, "screamAudio", audio);
                 SetReference(p, "notebook", player.GetComponentInChildren<NotebookUI>());
                 SetReference(p, "clock", clock);
                 SetReference(p, "result", result);
@@ -87,11 +76,9 @@ namespace MidnightProtocol.Editor
                 SetReference(p, "onShelfStocked", Channel<ShelfStockedEventChannelSO>("OnShelfStocked"));
                 SetReference(p, "onRoomLightToggled", Channel<RoomLightEventChannelSO>("OnRoomLightToggled"));
                 SetReference(p, "onRuleViolated", Channel<RuleViolatedEventChannelSO>("OnRuleViolated"));
-                SetReference(p, "onEscalationChanged", Channel<EscalationChangedEventChannelSO>("OnEscalationChanged"));
                 SetReference(p, "onStorageScreamStarted", Channel<VoidEventChannelSO>("OnStorageScreamStarted"));
                 SetReference(p, "onShiftClosed", complete);
                 SetReference(p, "onShiftFailed", failed);
-                SetReference(p, "onSubtitleRequested", subtitles);
                 var array = p.FindProperty("spills");
                 array.arraySize = spills.Length;
                 for (var index = 0; index < spills.Length; index++)
@@ -156,10 +143,10 @@ namespace MidnightProtocol.Editor
         {
             var ui = Child(root, "SubtitleCanvas", rectTransform: true);
             EnsureCanvas(ui, 30);
-            var text = Label(ui, "Caption", 0.15f, 0.11f, 0.85f, 0.18f, "", 34, Color.white);
+            var text = Label(ui, "Caption", 0.15f, 0.10f, 0.85f, 0.19f, "", 34, Color.white);
             Ensure<Outline>(text.gameObject).effectDistance = new Vector2(2f, -2f);
             text.enabled = false;
-            Set(Ensure<AmbientSubtitles>(ui.gameObject), p =>
+            Set(Ensure<SubtitleUI>(ui.gameObject), p =>
             {
                 SetReference(p, "channel", channel);
                 SetReference(p, "caption", text);

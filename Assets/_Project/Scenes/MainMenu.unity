@@ -3841,6 +3841,7 @@ MonoBehaviour:
   master: {fileID: 1792933942}
   sfx: {fileID: 1782545382}
   ambient: {fileID: 299882947}
+  audioMixer: {fileID: 24100000, guid: e4b33c60486184f4c8554f3c924bc607, type: 2}
 --- !u!114 &1998262974
 MonoBehaviour:
   m_ObjectHideFlags: 0

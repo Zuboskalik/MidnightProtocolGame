@@ -18,9 +18,6 @@ namespace MidnightProtocol.Shift
         [SerializeField, RequiredReference] private CustomerSpawner customers;
         [SerializeField, RequiredReference] private DoorController entrance;
         [SerializeField, RequiredReference] private DoorLock entranceLock;
-        [SerializeField, RequiredReference] private DoorController storageDoor;
-        [SerializeField, RequiredReference] private LightSwitch storageLight;
-        [SerializeField, RequiredReference] private AudioSource screamAudio;
         [SerializeField, RequiredReference] private NotebookUI notebook;
         [SerializeField, RequiredReference] private Text clock;
         [SerializeField, RequiredReference] private ShiftFailureScreen result;
@@ -29,11 +26,9 @@ namespace MidnightProtocol.Shift
         [SerializeField, RequiredReference] private ShelfStockedEventChannelSO onShelfStocked;
         [SerializeField, RequiredReference] private RoomLightEventChannelSO onRoomLightToggled;
         [SerializeField, RequiredReference] private RuleViolatedEventChannelSO onRuleViolated;
-        [SerializeField, RequiredReference] private EscalationChangedEventChannelSO onEscalationChanged;
         [SerializeField, RequiredReference] private VoidEventChannelSO onStorageScreamStarted;
         [SerializeField, RequiredReference] private VoidEventChannelSO onShiftClosed;
         [SerializeField, RequiredReference] private VoidEventChannelSO onShiftFailed;
-        [SerializeField, RequiredReference] private SubtitleEventChannelSO onSubtitleRequested;
         [SerializeField] private SpillSpot[] spills;
         [SerializeField] private float[] spillTimes = { 0f, 22f, 48f, 73f };
         [SerializeField] private float[] screamTimes = { 28f, 62f };
@@ -41,8 +36,6 @@ namespace MidnightProtocol.Shift
 
         private int nextSpill;
         private int clockMinute = -1;
-        private AudioClip scream;
-        private float screamVolume;
 
         public ShiftPhase Phase { get; private set; }
         public int StockedItems { get; private set; }
@@ -55,8 +48,6 @@ namespace MidnightProtocol.Shift
         {
             foreach (var spill in spills)
                 spill.gameObject.SetActive(false);
-            scream = StorageScreamAudio.Create();
-            screamVolume = screamAudio.volume;
             SetClock(23 * 60);
         }
 
@@ -68,7 +59,6 @@ namespace MidnightProtocol.Shift
             onShelfStocked.Raised += OnStocked;
             onRoomLightToggled.Raised += OnLightChanged;
             onRuleViolated.Raised += OnViolation;
-            onEscalationChanged.Raised += OnEscalationChanged;
             onShiftFailed.Raised += OnFailed;
         }
 
@@ -80,7 +70,6 @@ namespace MidnightProtocol.Shift
             onShelfStocked.Raised -= OnStocked;
             onRoomLightToggled.Raised -= OnLightChanged;
             onRuleViolated.Raised -= OnViolation;
-            onEscalationChanged.Raised -= OnEscalationChanged;
             onShiftFailed.Raised -= OnFailed;
         }
 
@@ -97,8 +86,6 @@ namespace MidnightProtocol.Shift
 
             Elapsed += Time.deltaTime;
             AdvanceSchedule();
-            if (screamAudio.isPlaying)
-                UpdateScreamVolume();
             if (Phase == ShiftPhase.Work)
                 SetClock(23 * 60 + Mathf.Min(359, Mathf.FloorToInt(Elapsed / clockLength * 360f)));
             else if (customers.ActiveCustomer == null && entrance.IsOpen)
@@ -144,9 +131,6 @@ namespace MidnightProtocol.Shift
 
         private void OnLightChanged(RoomLightPayload light)
         {
-            if (light.RoomId == RoomId.Storage && !light.IsOn)
-                screamAudio.Stop();
-
             if (light.RoomId != RoomId.SalesFloor)
                 return;
             if (Phase == ShiftPhase.TurnOffLights && !light.IsOn)
@@ -168,7 +152,6 @@ namespace MidnightProtocol.Shift
 
             Phase = ShiftPhase.Complete;
             notebook.SetClosingStep(3);
-            screamAudio.Stop();
             rules.StopRules();
             escalation.EndShift();
             result.SetCompletionSummary(Elapsed, Violations);
@@ -186,14 +169,7 @@ namespace MidnightProtocol.Shift
             if (Phase == ShiftPhase.Complete)
                 return;
             Phase = ShiftPhase.Failed;
-            screamAudio.Stop();
             rules.StopRules();
-        }
-
-        private void OnEscalationChanged(int level)
-        {
-            if (level == 3 && !escalation.EscapeUsed)
-                onSubtitleRequested.Raise(new SubtitlePayload("[Шаги в проходе]", 2.5f));
         }
 
         private void AdvanceSchedule()
@@ -207,16 +183,7 @@ namespace MidnightProtocol.Shift
 
             ScreamsStarted++;
             onStorageScreamStarted.Raise();
-            if (!storageLight.IsOn)
-                return;
-            UpdateScreamVolume();
-            screamAudio.PlayOneShot(scream, GamePreferences.Sfx);
-            var message = storageDoor.IsOpen ? "[Крики в кладовой]" : "[Приглушённые крики из кладовой]";
-            onSubtitleRequested.Raise(new SubtitlePayload(message, 3.5f));
         }
-
-        private void UpdateScreamVolume() =>
-            screamAudio.volume = screamVolume * (storageDoor.IsOpen ? 1f : 0.45f);
 
         private void SetClock(int minute)
         {
@@ -227,6 +194,5 @@ namespace MidnightProtocol.Shift
             clock.text = $"{minute / 60:00}:{minute % 60:00}";
         }
 
-        private void OnDestroy() => Destroy(scream);
     }
 }

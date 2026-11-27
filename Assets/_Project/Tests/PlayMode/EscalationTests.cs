@@ -15,6 +15,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace MidnightProtocol.Tests
 {
@@ -161,6 +162,56 @@ namespace MidnightProtocol.Tests
             finally
             {
                 Time.timeScale = timeScale;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StorageDoorFiltersScreamsAndAccessibilityControlsCaptions()
+        {
+            const string subtitlesKey = "MidnightProtocol.Settings.Subtitles";
+            var oldValue = PlayerPrefs.GetInt(subtitlesKey, -1);
+            try
+            {
+                PlayerPrefs.SetInt(subtitlesKey, 1);
+                var emitter = greybox.Find("Storage/ScreamAudio");
+                var filter = emitter.GetComponent<AudioLowPassFilter>();
+                var source = emitter.GetComponent<AudioSource>();
+                var caption = greybox.Find("Shift/SubtitleCanvas/Caption").GetComponent<Text>();
+
+                door.TrySetOpen(false);
+                Assert.That(filter.cutoffFrequency, Is.LessThanOrEqualTo(800f));
+                yield return new WaitForSecondsRealtime(0.12f);
+                Assert.That(filter.cutoffFrequency, Is.EqualTo(650f).Within(1f));
+                Assert.That(source.volume, Is.EqualTo(0.45f).Within(0.001f));
+
+                storageLight.SetOn(true);
+                Channel<VoidEventChannelSO>("OnStorageScreamStarted").Raise();
+                Assert.That(source.isPlaying, Is.True);
+                Assert.That(source.outputAudioMixerGroup.name, Is.EqualTo("Anomalies"));
+                Assert.That(caption.enabled, Is.True);
+                Assert.That(caption.text, Does.Contain("[Приглушённые крики из кладовой]"));
+                Violate();
+                Assert.That(caption.text, Does.Contain("[Тихий шёпот]"));
+                Assert.That(caption.text, Does.Contain("[Приглушённые крики из кладовой]"));
+
+                Assert.That(door.TrySetOpen(true), Is.True);
+                Assert.That(filter.cutoffFrequency, Is.GreaterThanOrEqualTo(18000f));
+                yield return new WaitForSecondsRealtime(0.12f);
+                Assert.That(filter.cutoffFrequency, Is.EqualTo(22000f).Within(1f));
+                Assert.That(source.volume, Is.EqualTo(1f).Within(0.001f));
+
+                storageLight.SetOn(false);
+                Assert.That(source.isPlaying, Is.False);
+                PlayerPrefs.SetInt(subtitlesKey, 0);
+                yield return null;
+                Assert.That(caption.enabled, Is.False);
+            }
+            finally
+            {
+                if (oldValue == -1)
+                    PlayerPrefs.DeleteKey(subtitlesKey);
+                else
+                    PlayerPrefs.SetInt(subtitlesKey, oldValue);
             }
         }
 

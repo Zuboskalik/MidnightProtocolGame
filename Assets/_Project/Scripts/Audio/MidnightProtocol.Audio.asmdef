@@ -1,0 +1,4 @@
+{
+    "name": "MidnightProtocol.Audio",
+    "references": ["MidnightProtocol.Core", "MidnightProtocol.Store"]
+}

@@ -12,6 +12,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -211,6 +212,32 @@ namespace MidnightProtocol.Tests
                 slider.value = original;
                 if (!existed)
                     PlayerPrefs.DeleteKey(JitterKey);
+            }
+
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Audio/Mixer/MainAudioMixer.mixer");
+            CheckVolumeSlider(settings, mixer, "Master", "MasterVolume");
+            CheckVolumeSlider(settings, mixer, "Sfx", "SFXVolume");
+            CheckVolumeSlider(settings, mixer, "Ambient", "AmbientVolume");
+        }
+
+        private static void CheckVolumeSlider(Transform settings, AudioMixer mixer, string row, string parameter)
+        {
+            var slider = settings.Find(row + "/Control").GetComponent<Slider>();
+            var key = "MidnightProtocol.Settings." + row;
+            var existed = PlayerPrefs.HasKey(key);
+            var original = slider.value;
+            try
+            {
+                slider.value = original == 0.5f ? 0.25f : 0.5f;
+                Assert.That(PlayerPrefs.GetFloat(key), Is.EqualTo(slider.value));
+                Assert.That(mixer.GetFloat(parameter, out var decibels), Is.True);
+                Assert.That(decibels, Is.EqualTo(20f * Mathf.Log10(slider.value)).Within(0.01f));
+            }
+            finally
+            {
+                slider.value = original;
+                if (!existed)
+                    PlayerPrefs.DeleteKey(key);
             }
         }
 

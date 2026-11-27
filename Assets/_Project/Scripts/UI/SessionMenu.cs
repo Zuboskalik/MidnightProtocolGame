@@ -1,6 +1,7 @@
 using MidnightProtocol.Events;
 using MidnightProtocol.Player;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -30,6 +31,7 @@ namespace MidnightProtocol.UI
         [SerializeField, RequiredReference] private Slider master;
         [SerializeField, RequiredReference] private Slider sfx;
         [SerializeField, RequiredReference] private Slider ambient;
+        [SerializeField] private AudioMixer audioMixer;
 
         private const string StorePath = "Assets/_Project/Scenes/Store_Shift01.unity";
         private const string MenuPath = "Assets/_Project/Scenes/MainMenu.unity";
@@ -48,9 +50,21 @@ namespace MidnightProtocol.UI
             notebookFont.onClick.AddListener(ToggleNotebookFont);
             subtitles.onClick.AddListener(ToggleSubtitles);
             jitter.onValueChanged.AddListener(value => GamePreferences.Jitter = value);
-            master.onValueChanged.AddListener(value => GamePreferences.Master = value);
-            sfx.onValueChanged.AddListener(value => GamePreferences.Sfx = value);
-            ambient.onValueChanged.AddListener(value => GamePreferences.Ambient = value);
+            master.onValueChanged.AddListener(value =>
+            {
+                GamePreferences.Master = value;
+                SetGain("MasterVolume", GamePreferences.Master);
+            });
+            sfx.onValueChanged.AddListener(value =>
+            {
+                GamePreferences.Sfx = value;
+                SetGain("SFXVolume", GamePreferences.Sfx);
+            });
+            ambient.onValueChanged.AddListener(value =>
+            {
+                GamePreferences.Ambient = value;
+                SetGain("AmbientVolume", GamePreferences.Ambient);
+            });
             overlay.SetActive(mainMenu);
             input.gameObject.SetActive(mainMenu);
             if (mainMenu)
@@ -58,6 +72,19 @@ namespace MidnightProtocol.UI
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
+        }
+
+        private void Start()
+        {
+            SetGain("MasterVolume", GamePreferences.Master);
+            SetGain("SFXVolume", GamePreferences.Sfx);
+            SetGain("AmbientVolume", GamePreferences.Ambient);
+        }
+
+        private void SetGain(string parameter, float linear)
+        {
+            if (audioMixer != null)
+                audioMixer.SetFloat(parameter, 20f * Mathf.Log10(Mathf.Max(0.0001f, linear)));
         }
 
         private void OnEnable()

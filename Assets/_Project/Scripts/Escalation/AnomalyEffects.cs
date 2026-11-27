@@ -1,3 +1,4 @@
+using MidnightProtocol.Events;
 using MidnightProtocol.Store;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ namespace MidnightProtocol.Escalation
         [SerializeField, RequiredReference] private AudioSource cues;
         [SerializeField, RequiredReference] private AudioSource storageKnocks;
         [SerializeField, RequiredReference] private AudioClip knockClip;
+        [SerializeField] private AudioSource whisperAudio;
+        [SerializeField] private SubtitleEventChannelSO subtitles;
 
         private Color[] lightColors;
         private float[] lightIntensities;
@@ -24,7 +27,6 @@ namespace MidnightProtocol.Escalation
         private float muteUntil;
         private float nextKnock;
         private int knocksLeft;
-        private float ambienceVolume;
 
         private void Awake()
         {
@@ -42,7 +44,6 @@ namespace MidnightProtocol.Escalation
             attack = AnomalyAudio.CreateGrowl("Финал атаки", 0.38f, 86f);
             impact = AnomalyAudio.CreateImpact();
             ambience.clip = hum;
-            ambienceVolume = ambience.volume;
         }
 
         private void Start() => ambience.Play();
@@ -53,7 +54,8 @@ namespace MidnightProtocol.Escalation
             switch (nextLevel)
             {
                 case 1:
-                    cues.PlayOneShot(whisper, GamePreferences.Sfx);
+                    (whisperAudio != null ? whisperAudio : cues).PlayOneShot(whisper);
+                    subtitles?.Raise(new SubtitlePayload("[Тихий шёпот]", 2f));
                     DropTwoCans();
                     break;
                 case 2 when !recovered:
@@ -61,7 +63,7 @@ namespace MidnightProtocol.Escalation
                     ambience.mute = true;
                     break;
                 case 3:
-                    cues.PlayOneShot(hunt, GamePreferences.Sfx);
+                    cues.PlayOneShot(hunt);
                     break;
             }
 
@@ -77,14 +79,13 @@ namespace MidnightProtocol.Escalation
         public void PlayAttack()
         {
             cues.Stop();
-            cues.PlayOneShot(attack, GamePreferences.Sfx);
+            cues.PlayOneShot(attack);
             ambience.mute = true;
             level = 0;
         }
 
         private void Update()
         {
-            ambience.volume = ambienceVolume * GamePreferences.Ambient;
             if (level > 0)
             {
                 UpdateLights();
@@ -94,7 +95,9 @@ namespace MidnightProtocol.Escalation
             if (knocksLeft == 0 || Time.time < nextKnock)
                 return;
 
-            storageKnocks.PlayOneShot(knockClip, GamePreferences.Sfx);
+            storageKnocks.PlayOneShot(knockClip);
+            if (knocksLeft == 3)
+                subtitles?.Raise(new SubtitlePayload("[Стук в дверь кладовой]", 2.5f));
             knocksLeft--;
             nextKnock = Time.time + 1f;
         }
@@ -106,6 +109,8 @@ namespace MidnightProtocol.Escalation
             ambience.Stop();
             cues.Stop();
             storageKnocks.Stop();
+            if (whisperAudio != null)
+                whisperAudio.Stop();
         }
 
         private void UpdateLights()
@@ -141,7 +146,8 @@ namespace MidnightProtocol.Escalation
             var body = can.gameObject.AddComponent<Rigidbody>();
             body.mass = 0.11f;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            can.gameObject.AddComponent<CanImpact>().Configure(impact);
+            can.gameObject.AddComponent<CanImpact>().Configure(impact,
+                (whisperAudio != null ? whisperAudio : cues).outputAudioMixerGroup);
             body.AddForce((side + Vector3.up * 0.21f) * 1.55f, ForceMode.VelocityChange);
             body.AddTorque(can.forward * 3f, ForceMode.VelocityChange);
         }

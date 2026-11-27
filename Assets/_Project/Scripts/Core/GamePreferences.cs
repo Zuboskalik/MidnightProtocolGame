@@ -34,11 +34,7 @@ namespace MidnightProtocol
         public static float Master
         {
             get => PlayerPrefs.GetFloat(Prefix + "Master", 1f);
-            set
-            {
-                PlayerPrefs.SetFloat(Prefix + "Master", Mathf.Clamp01(value));
-                AudioListener.volume = Master;
-            }
+            set => PlayerPrefs.SetFloat(Prefix + "Master", Mathf.Clamp01(value));
         }
 
         public static float Sfx
@@ -56,7 +52,6 @@ namespace MidnightProtocol
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Apply()
         {
-            AudioListener.volume = Master;
             Shader.SetGlobalFloat(JitterProperty, Jitter);
         }
     }

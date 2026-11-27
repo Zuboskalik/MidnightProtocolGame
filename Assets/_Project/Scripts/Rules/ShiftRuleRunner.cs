@@ -19,6 +19,8 @@ namespace MidnightProtocol.Rules
         [SerializeField, RequiredReference] private SpillCleanEventChannelSO onSpillCleanAttempt;
         [SerializeField, RequiredReference] private ShelfStockedEventChannelSO onShelfStocked;
         [SerializeField, RequiredReference] private RuleViolatedEventChannelSO onRuleViolated;
+        [SerializeField] private AudioSource gazeWarning;
+        [SerializeField] private SubtitleEventChannelSO subtitles;
 
         private void Start()
         {
@@ -47,6 +49,8 @@ namespace MidnightProtocol.Rules
                 case RuleValidatorType.NoEyeContactBlackCoat:
                     var gaze = gameObject.AddComponent<R02_NoEyeContactBlackCoatValidator>();
                     gaze.Configure(player.View, () => customers.ActiveCustomer);
+                    if (gazeWarning != null)
+                        gaze.WarningChanged += UpdateGazeWarning;
                     return gaze;
                 case RuleValidatorType.StorageScreamLightOff:
                     var scream = gameObject.AddComponent<R03_StorageScreamLightValidator>();
@@ -62,6 +66,22 @@ namespace MidnightProtocol.Rules
                     return meat;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(type));
+            }
+        }
+
+        private void UpdateGazeWarning(float intensity)
+        {
+            if (intensity <= 0f)
+            {
+                gazeWarning.Stop();
+                return;
+            }
+
+            gazeWarning.volume = Mathf.Lerp(0.04f, 0.60f, intensity);
+            if (!gazeWarning.isPlaying)
+            {
+                gazeWarning.Play();
+                subtitles?.Raise(new SubtitlePayload("[Пронзительный звон]", 1.5f));
             }
         }
     }

@@ -21,6 +21,7 @@ namespace MidnightProtocol.Store
         public bool IsLocked { get; private set; }
         public bool Lockable => lockable;
         public event Action<bool> LockChanged;
+        public event Action<bool> OpenChanged;
         public string InteractionPrompt => IsOpen ? "Закрыть дверь" : "Открыть дверь";
 
         private void Awake()
@@ -39,6 +40,7 @@ namespace MidnightProtocol.Store
 
             IsOpen = open;
             ApplyState();
+            OpenChanged?.Invoke(open);
             if (open)
                 onDoorOpened.Raise();
             return true;
