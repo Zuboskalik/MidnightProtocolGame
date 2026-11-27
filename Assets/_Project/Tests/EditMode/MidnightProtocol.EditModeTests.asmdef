@@ -1,0 +1,5 @@
+{
+    "name": "MidnightProtocol.EditModeTests",
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

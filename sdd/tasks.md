@@ -22,7 +22,7 @@
     Редактор отвечает `ready`, слои и директории присутствуют.
   - **Результат:** Unity 6000.6.3f1 и Pipeline 1.0.1 в состоянии ready. В CLI 1.0.1 проверка Pipeline выполнена через unity pipeline editors. TextMesh Pro поставляется с com.unity.ugui 2.6.0. Редактор подтвердил все пять слоёв и каталоги Assets/_Project.
 
-- [ ] **T-01: Базовые Editor CLI-команды и AssetPostprocessor**
+- [x] **T-01: Базовые Editor CLI-команды и AssetPostprocessor**
   - **Действия:**
     1. Создать `Assets/_Project/Scripts/Editor/Ps1TexturePostprocessor.cs` — автоматическая установка `FilterMode.Point`, `mipmapEnabled = false` для всех текстур в `Assets/_Project/Art/Textures/`.
     2. Создать `Assets/_Project/Scripts/Editor/MidnightCliCommands.cs` с командой `mp.validate-scene`, проверяющей отсутствие `Missing Scripts` и пустых критических ссылок.
