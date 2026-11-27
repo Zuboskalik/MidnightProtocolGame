@@ -7,7 +7,7 @@
 
 ## Milestone 0: Инициализация проекта и CLI-контура
 
-- [ ] **T-00: Инициализация Unity-проекта и подключение `unity-cli` / Pipeline**
+- [x] **T-00: Инициализация Unity-проекта и подключение `unity-cli` / Pipeline**
   - **Действия:**
     1. Создать проект Unity `6000.6.3f1` (шаблон URP 3D) или открыть существующий.
     2. Зафиксировать версию CLI в `ProjectSettings/UnityCliConfig.json`.
@@ -20,6 +20,7 @@
     unity command
     ```
     Редактор отвечает `ready`, слои и директории присутствуют.
+  - **Результат:** Unity 6000.6.3f1 и Pipeline 1.0.1 в состоянии ready. В CLI 1.0.1 проверка Pipeline выполнена через unity pipeline editors. TextMesh Pro поставляется с com.unity.ugui 2.6.0. Редактор подтвердил все пять слоёв и каталоги Assets/_Project.
 
 - [ ] **T-01: Базовые Editor CLI-команды и AssetPostprocessor**
   - **Действия:**
