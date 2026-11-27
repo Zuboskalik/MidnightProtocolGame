@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using MidnightProtocol.Events;
 using Unity.Pipeline.Commands;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,8 +14,47 @@ namespace MidnightProtocol.Editor
 {
     internal static class MidnightCliCommands
     {
+        private const string EventFolder = "Assets/_Project/Data/Events";
+
         private static readonly string[] RequiredLayers =
             { "Walls", "Shelves", "CustomerHead", "Interactable", "Player" };
+
+        [CliCommand("mp.setup-assets", "Создаёт ассеты каналов событий Midnight Protocol.")]
+        internal static object SetupAssets()
+        {
+            var channels = new (string Name, Type Type)[]
+            {
+                ("OnDoorOpened", typeof(VoidEventChannelSO)),
+                ("OnStorageScreamStarted", typeof(VoidEventChannelSO)),
+                ("OnShiftClosed", typeof(VoidEventChannelSO)),
+                ("OnItemScanned", typeof(ItemScannedEventChannelSO)),
+                ("OnSpillCleanAttempt", typeof(SpillCleanEventChannelSO)),
+                ("OnShelfStocked", typeof(ShelfStockedEventChannelSO)),
+                ("OnRoomLightToggled", typeof(RoomLightEventChannelSO)),
+                ("OnRuleViolated", typeof(RuleViolatedEventChannelSO)),
+                ("OnEscalationChanged", typeof(EscalationChangedEventChannelSO)),
+                ("OnSubtitleRequested", typeof(SubtitleEventChannelSO))
+            };
+
+            if (!AssetDatabase.IsValidFolder(EventFolder))
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "Events");
+
+            var missing = new List<(string Path, Type Type)>();
+            foreach (var (name, type) in channels)
+            {
+                var path = $"{EventFolder}/{name}.asset";
+                var existing = AssetDatabase.LoadMainAssetAtPath(path);
+                if (existing == null && !File.Exists(path) && !Directory.Exists(path))
+                    missing.Add((path, type));
+                else if (existing == null || existing.GetType() != type)
+                    throw new InvalidOperationException($"Путь {path} занят. Ожидается ассет типа {type.Name}.");
+            }
+
+            foreach (var (path, type) in missing)
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance(type), path);
+
+            return new { folder = EventFolder, created = missing.Count, existing = channels.Length - missing.Count };
+        }
 
         [CliCommand("mp.validate-scene", "Проверяет открытые сцены, префабы проекта и слои.")]
         internal static object ValidateScene()

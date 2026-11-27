@@ -61,7 +61,7 @@
 
 ## Milestone 2: Шина событий, игрок и базовая рутина магазина
 
-- [ ] **T-04: Ядро шины событий (`ScriptableObject` Event Channels)**
+- [x] **T-04: Ядро шины событий (`ScriptableObject` Event Channels)**
   - **Действия:**
     1. Реализовать `VoidEventChannelSO`, `GenericEventChannelSO<T>` и все типизированные каналы + payload-структуры из раздела 3.1 `sdd/plan.md`.
     2. Добавить в `mp.setup-assets` автоматическое создание ассетов каналов в `Assets/_Project/Data/Events/`.
