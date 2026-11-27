@@ -76,7 +76,7 @@ namespace MidnightProtocol.Editor
         private static void SetupShelves(Transform root, GameObject regular, GameObject meat, int layer)
         {
             var sales = root.Find("SalesFloor");
-            var occupancy = Ensure<StoreOccupancy>(sales);
+            var occupancy = Ensure<HallOccupancyTracker>(sales);
             var channel = Load<ShelfStockedEventChannelSO>(Events + "OnShelfStocked.asset");
             for (var row = 0; row < 3; row++)
             {
@@ -95,7 +95,7 @@ namespace MidnightProtocol.Editor
         }
 
         private static void SetupSlot(Transform parent, string name, Vector3 position, Vector3 displayOffset,
-            ItemType type, GameObject product, StoreOccupancy occupancy, ShelfStockedEventChannelSO channel, int layer)
+            ItemType type, GameObject product, HallOccupancyTracker occupancy, ShelfStockedEventChannelSO channel, int layer)
         {
             var slot = Child(parent, name);
             slot.gameObject.layer = layer;

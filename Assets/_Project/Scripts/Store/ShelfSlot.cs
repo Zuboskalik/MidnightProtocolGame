@@ -9,7 +9,7 @@ namespace MidnightProtocol.Store
         [SerializeField] private ItemType allowedItemType;
         [SerializeField, RequiredReference] private Transform display;
         [SerializeField, RequiredReference] private GameObject productModel;
-        [SerializeField, RequiredReference] private StoreOccupancy occupancy;
+        [SerializeField, RequiredReference] private HallOccupancyTracker occupancy;
         [SerializeField, RequiredReference] private ShelfStockedEventChannelSO onShelfStocked;
 
         public ItemType AllowedItemType => allowedItemType;

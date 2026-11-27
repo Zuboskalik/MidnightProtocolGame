@@ -85,7 +85,7 @@
   - **Проверка (Verify):**
     PlayMode-тест проверяет выкладку товара, уборку пятна и сканирование 2 товаров на кассе с публикацией событий в Event Channels.
 
-- [ ] **T-07: ИИ покупателей и спавнер смены**
+- [x] **T-07: ИИ покупателей и спавнер смены**
   - **Действия:**
     1. Реализовать `CustomerAgent` (`NavMeshAgent`, конечный автомат `Enter -> Shelf -> Pick -> Register -> Wait -> Exit`, свойство `CustomerType`, дочерний `HeadTarget` на слое `CustomerHead`).
     2. Реализовать `CustomerSpawner` и трекер `HallOccupancyTracker` (точное число покупателей в зале).

@@ -42,6 +42,13 @@ namespace MidnightProtocol.Store
         internal bool CanScan(CheckoutItem item, PlayerInteractor interactor) =>
             pending.Contains(item) && zone.Contains(interactor);
 
+        public void CancelService()
+        {
+            foreach (var item in pending)
+                item.Hide();
+            pending.Clear();
+        }
+
         internal void TryScan(CheckoutItem item, PlayerInteractor interactor)
         {
             if (!CanScan(item, interactor))

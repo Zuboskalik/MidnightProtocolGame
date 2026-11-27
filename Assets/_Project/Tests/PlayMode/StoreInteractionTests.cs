@@ -71,8 +71,11 @@ namespace MidnightProtocol.Tests
 
             try
             {
-                var occupancy = root.Find("SalesFloor").GetComponent<StoreOccupancy>();
-                occupancy.SetActiveCustomersInHall(2);
+                var occupancy = root.Find("SalesFloor").GetComponent<HallOccupancyTracker>();
+                var visitor = new GameObject("ShelfOccupancyFixture").transform;
+                visitor.SetParent(root.Find("SalesFloor"), false);
+                visitor.localPosition = new Vector3(5.5f, 0f, 7f);
+                occupancy.Register(visitor);
                 var box = root.Find("Storage/GoodsBox").GetComponent<PickupItem>();
                 yield return Aim(new Vector3(4.67f, 0f, 11.75f), box.transform.position);
                 yield return TapE();
@@ -87,7 +90,7 @@ namespace MidnightProtocol.Tests
                 Assert.That(player.Inventory.HeldItem, Is.Null);
                 Assert.That(products, Has.Count.EqualTo(1));
                 Assert.That(products[0].ItemType, Is.EqualTo(ItemType.RegularGoods));
-                Assert.That(products[0].ActiveCustomersInHall, Is.EqualTo(2));
+                Assert.That(products[0].ActiveCustomersInHall, Is.EqualTo(1));
 
                 var mop = root.Find("Storage/StandardMop").GetComponent<PickupItem>();
                 Assert.That(player.Inventory.TryPickUp(mop), Is.True);

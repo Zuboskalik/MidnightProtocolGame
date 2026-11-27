@@ -1,0 +1,69 @@
+using MidnightProtocol.Events;
+using MidnightProtocol.Store;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace MidnightProtocol.AI
+{
+    public sealed class CustomerSpawner : MonoBehaviour
+    {
+        [SerializeField, RequiredReference] private CustomerAgent normal;
+        [SerializeField, RequiredReference] private CustomerAgent blackCoat;
+        [SerializeField, RequiredReference] private CheckoutCounter counter;
+        [SerializeField, RequiredReference] private HallOccupancyTracker occupancy;
+        [SerializeField, RequiredReference] private DoorController entranceDoor;
+        [SerializeField, RequiredReference] private Transform spawnPoint;
+        [SerializeField, RequiredReference] private Transform entrancePoint;
+        [SerializeField, RequiredReference] private Transform registerPoint;
+        [SerializeField, RequiredReference] private Transform exitPoint;
+        [SerializeField] private Transform[] shelfPoints;
+        [SerializeField] private CustomerType[] schedule;
+        [SerializeField, Min(0f)] private float spawnInterval = 8f;
+
+        private float nextSpawn;
+        public int SpawnedCount { get; private set; }
+        public CustomerAgent ActiveCustomer { get; private set; }
+        public int ScheduledCount => schedule.Length;
+        public CustomerType ScheduledType(int index) => schedule[index];
+
+        private void Start() => nextSpawn = Time.time + spawnInterval;
+
+        private void Update()
+        {
+            if (Time.time >= nextSpawn && ActiveCustomer == null && SpawnedCount < ScheduledCount)
+            {
+                if (!TrySpawnNext())
+                    nextSpawn = Time.time + 0.5f;
+            }
+        }
+
+        public bool TrySpawnNext()
+        {
+            if (ActiveCustomer != null || SpawnedCount >= ScheduledCount || !entranceDoor.IsOpen)
+                return false;
+
+            var prefab = schedule[SpawnedCount] == CustomerType.BlackCoat ? blackCoat : normal;
+            var navigation = prefab.GetComponent<NavMeshAgent>();
+            var filter = new NavMeshQueryFilter { agentTypeID = navigation.agentTypeID, areaMask = navigation.areaMask };
+            if (!NavMesh.SamplePosition(spawnPoint.position, out var spawn, 0.45f, filter))
+                return false;
+
+            var customer = Instantiate(prefab, spawn.position, spawnPoint.rotation, transform);
+            var order = SpawnedCount % 2 == 0
+                ? new[] { ItemType.RegularGoods, ItemType.RegularGoods }
+                : new[] { ItemType.RegularGoods, ItemType.RegularGoods, ItemType.RegularGoods };
+            var shelf = shelfPoints[SpawnedCount % shelfPoints.Length];
+            if (!customer.TryStart(counter, occupancy, entrancePoint.position, shelf.position,
+                    registerPoint.position, exitPoint.position, order))
+            {
+                Destroy(customer.gameObject);
+                return false;
+            }
+
+            ActiveCustomer = customer;
+            SpawnedCount++;
+            nextSpawn = Time.time + spawnInterval;
+            return true;
+        }
+    }
+}
