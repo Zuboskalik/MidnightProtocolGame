@@ -18,6 +18,7 @@ namespace MidnightProtocol.Editor
 
             importer.filterMode = FilterMode.Point;
             importer.mipmapEnabled = false;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
         }
     }
 }

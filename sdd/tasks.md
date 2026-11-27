@@ -36,7 +36,7 @@
 
 ## Milestone 1: Процедурные PS1-ассеты (Blender) и Greybox-сцена
 
-- [ ] **T-02: Python-генератор low-poly моделей в Blender**
+- [x] **T-02: Python-генератор low-poly моделей в Blender**
   - **Действия:**
     1. Написать `tools/blender_gen/common_ps1.py` и `tools/blender_gen/generate_all_assets.py`.
     2. Сгенерировать все 11 ассетов из раздела 1.2 `sdd/plan.md` с простыми UV-развёртками, соблюдением лимитов полигонов (`<= 900` трисов) и чёткими различиями силуэтов (`RedMop` треугольная vs `StandardMop` прямоугольная; `BlackCoat` высокий со шляпой + пустышка `HeadTarget`).
