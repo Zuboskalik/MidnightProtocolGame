@@ -98,9 +98,7 @@ namespace MidnightProtocol.Editor
                 renderer.sharedMaterial = spill;
 
             var door = Get("PS1_Door", shader, new Color32(103, 88, 71, 255));
-            foreach (var name in new[] { "Storage/StorageDoor/DoorLeaf", "Entrance/EntryGlassDoor/LeftFrame",
-                "Entrance/EntryGlassDoor/RightFrame" })
-                root.Find(name).GetComponent<MeshRenderer>().sharedMaterial = door;
+            root.Find("Storage/StorageDoor/DoorLeaf").GetComponent<MeshRenderer>().sharedMaterial = door;
 
             root.Find("Checkout/CloseShiftButton").GetComponent<MeshRenderer>().sharedMaterial =
                 Get("PS1_CloseButton", shader, new Color32(184, 32, 20, 255));
@@ -117,6 +115,9 @@ namespace MidnightProtocol.Editor
             EditorUtility.SetDirty(material);
             return material;
         }
+
+        internal static Material Solid(string name, Color color) =>
+            Get(name, AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath), color);
 
         private static Material Get(string name, Shader shader, Color color)
         {

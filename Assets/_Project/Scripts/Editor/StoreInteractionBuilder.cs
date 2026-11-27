@@ -161,9 +161,17 @@ namespace MidnightProtocol.Editor
                 Refs(s, "movingParts", hinge);
             });
 
+            SetupEntryDoor(root);
+        }
+
+        internal static void SetupEntryDoor(Transform root)
+        {
             var entry = root.Find("Entrance/EntryGlassDoor");
-            var left = entry.Find("LeftPane");
-            var right = entry.Find("RightPane");
+            var left = entry.Find("LeftLeaf");
+            var right = entry.Find("RightLeaf");
+            var player = root.gameObject.scene.GetRootGameObjects()
+                .SingleOrDefault(obj => obj.GetComponent<FirstPersonController>() != null);
+            var opened = Load<VoidEventChannelSO>(Events + "OnDoorOpened.asset");
             var entryBlocker = DoorBlocker(entry, "EntryDoorBlocker", new Vector3(3f, 1.1f, 0.075f),
                 new Vector3(1.90f, 2.20f, 0.12f));
             var entryDoor = Ensure<DoorController>(entry);
@@ -171,9 +179,11 @@ namespace MidnightProtocol.Editor
             {
                 Ref(s, "onDoorOpened", opened);
                 Ref(s, "closedObstacle", entryBlocker);
+                Ref(s, "automaticSensor", entry.Find("EntrySensor"));
+                Ref(s, "automaticPlayer", player != null ? player.transform : null);
                 Refs(s, "movingParts", left, right);
-                Vectors(s, "openLocalPositions", left.localPosition, right.localPosition);
-                Vectors(s, "closedLocalPositions", new Vector3(2.52f, 1.1f, -0.035f), new Vector3(3.48f, 1.1f, -0.035f));
+                Vectors(s, "openLocalPositions", new Vector3(1.51f, 1.1f, -0.035f), new Vector3(4.49f, 1.1f, -0.035f));
+                Vectors(s, "closedLocalPositions", left.localPosition, right.localPosition);
                 s.FindProperty("sliding").boolValue = true;
                 s.FindProperty("lockable").boolValue = true;
             });

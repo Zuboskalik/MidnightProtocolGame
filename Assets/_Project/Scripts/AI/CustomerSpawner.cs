@@ -64,6 +64,7 @@ namespace MidnightProtocol.AI
             }
 
             ActiveCustomer = customer;
+            entranceDoor.SetAutomaticVisitor(customer.transform);
             SpawnedCount++;
             nextSpawn = Time.time + spawnInterval;
             return true;

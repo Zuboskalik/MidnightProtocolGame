@@ -19,6 +19,7 @@ namespace MidnightProtocol.AI
         [SerializeField, RequiredReference] private AudioClip impatientKnock;
         private NavMeshAgent agent;
         private AudioSource audioSource;
+        private Quaternion modelRestRotation;
         private CheckoutCounter counter;
         private HallOccupancyTracker occupancy;
         private Vector3 shelf;
@@ -46,6 +47,7 @@ namespace MidnightProtocol.AI
         {
             agent = GetComponent<NavMeshAgent>();
             audioSource = GetComponent<AudioSource>();
+            modelRestRotation = model.localRotation;
         }
 
         internal bool TryStart(CheckoutCounter checkout, HallOccupancyTracker tracker, Vector3 entrance,
@@ -111,8 +113,10 @@ namespace MidnightProtocol.AI
                     break;
                 case CustomerState.Exit:
                     var nod = (Time.time - stateStarted) / 0.40f;
-                    model.localRotation = nod < 1f ? Quaternion.Euler(8f * Mathf.Sin(nod * Mathf.PI), 0f, 0f) : Quaternion.identity;
-                    if (nod >= 1f && Arrived())
+                    model.localRotation = nod < 1f
+                        ? Quaternion.AngleAxis(8f * Mathf.Sin(nod * Mathf.PI), Vector3.right) * modelRestRotation
+                        : modelRestRotation;
+                    if (Arrived() && nod >= 1f)
                         Destroy(gameObject);
                     break;
             }
@@ -122,7 +126,6 @@ namespace MidnightProtocol.AI
         {
             DetachFromCheckout();
             MoveTo(CustomerState.Exit, exit);
-            agent.isStopped = true;
         }
 
         private void OnDisable()

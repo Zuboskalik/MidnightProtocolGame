@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 
 namespace MidnightProtocol.Editor
 {
-    internal static class StoreGreyboxBuilder
+    internal static partial class StoreGreyboxBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Store_Shift01.unity";
         private const string NavMeshPath = "Assets/_Project/Scenes/Store_Shift01_NavMesh.asset";
@@ -114,10 +114,6 @@ namespace MidnightProtocol.Editor
         private static void BuildEntrance(Transform parent, Material glass, int walls, int interactable)
         {
             var door = Child(parent, "EntryGlassDoor", interactable);
-            Block(door, "LeftPane", new(1.57f, 1.1f, -0.035f), new(0.91f, 2.17f, 0.035f), interactable)
-                .GetComponent<Renderer>().sharedMaterial = glass;
-            Block(door, "RightPane", new(4.43f, 1.1f, -0.035f), new(0.91f, 2.17f, 0.035f), interactable)
-                .GetComponent<Renderer>().sharedMaterial = glass;
             Wall(door, "LeftFrame", new(2f, 1.15f, 0.075f), new(0.065f, 2.3f, 0.18f), walls);
             Wall(door, "RightFrame", new(4f, 1.15f, 0.075f), new(0.065f, 2.3f, 0.18f), walls);
             Block(door, "EntryLock", new(4.08f, 1.12f, 0.19f), new(0.13f, 0.21f, 0.07f), interactable);
@@ -133,6 +129,8 @@ namespace MidnightProtocol.Editor
             Place(mirror, new(3f, 2.61f, 0.23f), 0f, new Vector3(0.54f, 0.54f, 0.16f));
             if (mirror.TryGetComponent<Collider>(out var collider))
                 UnityEngine.Object.DestroyImmediate(collider);
+
+            BuildEntranceDetails(parent, door, glass, interactable);
         }
 
         private static void BuildCheckout(Transform parent, GameObject counter, int interactable)

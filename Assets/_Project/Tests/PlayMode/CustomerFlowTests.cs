@@ -41,13 +41,22 @@ namespace MidnightProtocol.Tests
             var occupancy = greybox.GetComponentInChildren<HallOccupancyTracker>();
             var counter = greybox.GetComponentInChildren<CheckoutCounter>();
             var entry = greybox.Find("Entrance/EntryGlassDoor").GetComponent<DoorController>();
+            var leftLeaf = entry.transform.Find("LeftLeaf");
+            var rightLeaf = entry.transform.Find("RightLeaf");
             yield return null;
 
+            var leftClosed = leftLeaf.localPosition.x;
+            var rightClosed = rightLeaf.localPosition.x;
+            Assert.That(rightClosed - leftClosed, Is.EqualTo(0.96f).Within(0.01f));
             Assert.That(spawner.ScheduledCount, Is.EqualTo(6));
             Assert.That(Enumerable.Range(0, 6).Count(index => spawner.ScheduledType(index) == CustomerType.BlackCoat),
                 Is.GreaterThanOrEqualTo(2));
             Assert.That(entry.TrySetLocked(true), Is.True);
             Assert.That(spawner.TrySpawnNext(), Is.False);
+            MovePlayer(player, new Vector3(3f, 0f, 1f));
+            yield return new WaitForSeconds(0.35f);
+            Assert.That(leftLeaf.localPosition.x, Is.EqualTo(leftClosed));
+            MovePlayer(player, greybox.Find("Checkout/PlayerSpawn").position);
             Assert.That(entry.TrySetLocked(false), Is.True);
             Assert.That(entry.TrySetOpen(true), Is.True);
             yield return null;
@@ -55,13 +64,18 @@ namespace MidnightProtocol.Tests
             Assert.That(spawner.TrySpawnNext(), Is.True);
             Assert.That(spawner.TrySpawnNext(), Is.False);
             var customer = spawner.ActiveCustomer;
+            var model = customer.transform.Find("Model");
+            var pose = model.localRotation;
             Assert.That(customer.State, Is.EqualTo(CustomerState.Enter));
             Assert.That(occupancy.ActiveCustomersInHall, Is.Zero);
             var agent = customer.GetComponent<NavMeshAgent>();
             agent.speed = 9f;
             agent.acceleration = 22f;
 
+            yield return Until(() => leftLeaf.localPosition.x < leftClosed - 0.40f &&
+                rightLeaf.localPosition.x > rightClosed + 0.40f, "открытие раздвижной двери");
             yield return Until(() => customer.State == CustomerState.Pick, "полка");
+            Assert.That(leftLeaf.localPosition.x, Is.EqualTo(leftClosed).Within(0.01f));
             Assert.That(occupancy.ActiveCustomersInHall, Is.EqualTo(1));
             Assert.That(Vector3.Distance(customer.transform.position, greybox.Find("CustomerRoutes/WestShelf").position),
                 Is.LessThan(0.4f));
@@ -89,6 +103,10 @@ namespace MidnightProtocol.Tests
             }
             Assert.That(counter.ServedCustomers, Is.EqualTo(1));
             Assert.That(customer.State, Is.EqualTo(CustomerState.Exit));
+            yield return new WaitForSeconds(0.15f);
+            Assert.That(Quaternion.Angle(model.localRotation, pose), Is.LessThanOrEqualTo(8.05f));
+            yield return new WaitForSeconds(0.28f);
+            Assert.That(Quaternion.Angle(model.localRotation, pose), Is.LessThan(0.1f));
             yield return Until(() => customer == null, "выход из магазина");
             Assert.That(occupancy.ActiveCustomersInHall, Is.Zero);
             if (spawner.ActiveCustomer == null)
@@ -98,6 +116,14 @@ namespace MidnightProtocol.Tests
             Assert.That(blackCoat.CustomerType, Is.EqualTo(CustomerType.BlackCoat));
             Assert.That(blackCoat.HeadTarget.gameObject.layer, Is.EqualTo(LayerMask.NameToLayer("CustomerHead")));
             Assert.That(blackCoat.HeadTarget.GetComponent<SphereCollider>().isTrigger, Is.False);
+        }
+
+        private static void MovePlayer(PlayerInteractor player, Vector3 position)
+        {
+            var controller = player.GetComponent<CharacterController>();
+            controller.enabled = false;
+            player.transform.position = position;
+            controller.enabled = true;
         }
 
         [UnityTearDown]
