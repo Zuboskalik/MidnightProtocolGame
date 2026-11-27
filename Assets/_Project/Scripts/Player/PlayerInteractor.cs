@@ -16,7 +16,11 @@ namespace MidnightProtocol.Player
         [SerializeField] private LayerMask raycastMask = Physics.DefaultRaycastLayers;
 
         private InputAction interact;
+        private InputAction primaryClick;
         private InputAction drop;
+        private IHoldInteractable holdTarget;
+        private InputAction holdAction;
+        private float holdStarted;
 
         public HandInventory Inventory { get; private set; }
 
@@ -25,8 +29,11 @@ namespace MidnightProtocol.Player
             Inventory = GetComponent<HandInventory>();
             var controller = GetComponent<FirstPersonController>();
             interact = controller.FindAction("Interact");
+            primaryClick = controller.FindAction("Attack");
             drop = controller.FindAction("Drop");
         }
+
+        private void OnDisable() => CancelHold();
 
         private void Update()
         {
@@ -34,16 +41,53 @@ namespace MidnightProtocol.Player
                 Inventory.TryDrop();
 
             var target = FindTarget();
-            if (target != null && interact.WasPressedThisFrame())
-            {
-                target.Interact(this);
+            if (ApplyInteraction(target))
                 target = FindTarget();
-            }
 
             var hasTarget = target != null;
             crosshair.rectTransform.sizeDelta = Vector2.one * (hasTarget ? 6f : 4f);
             crosshair.color = hasTarget ? new Color(1f, 0.83f, 0.47f) : Color.white;
-            prompt.text = hasTarget ? $"[E] {target.InteractionPrompt}" : string.Empty;
+            var binding = target is IPrimaryClickInteractable ? "[E / ЛКМ]" : "[E]";
+            prompt.text = hasTarget ? $"{binding} {target.InteractionPrompt}" : string.Empty;
+        }
+
+        private bool ApplyInteraction(IInteractable target)
+        {
+            if (holdTarget != null)
+            {
+                if (!ReferenceEquals(holdTarget, target) || !holdAction.IsPressed())
+                    CancelHold();
+                else if (Time.time - holdStarted >= holdTarget.HoldDuration)
+                {
+                    var completed = holdTarget;
+                    CancelHold();
+                    completed.Interact(this);
+                    return true;
+                }
+            }
+
+            var pressed = interact.WasPressedThisFrame() ? interact :
+                target is IPrimaryClickInteractable && primaryClick.WasPressedThisFrame() ? primaryClick : null;
+            if (target == null || pressed == null || holdTarget != null)
+                return false;
+
+            if (target is IHoldInteractable held)
+            {
+                holdTarget = held;
+                holdAction = pressed;
+                holdStarted = Time.time;
+                held.BeginHold(this);
+            }
+            else
+                target.Interact(this);
+
+            return true;
+        }
+
+        private void CancelHold()
+        {
+            holdTarget = null;
+            holdAction = null;
         }
 
         private IInteractable FindTarget()

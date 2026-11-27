@@ -1,0 +1,4 @@
+{
+    "name": "MidnightProtocol.Store",
+    "references": ["MidnightProtocol.Core", "MidnightProtocol.Events", "MidnightProtocol.Player"]
+}

@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using MidnightProtocol.Events;
+using MidnightProtocol.Player;
+using UnityEngine;
+
+namespace MidnightProtocol.Store
+{
+    public sealed class CheckoutCounter : MonoBehaviour
+    {
+        [SerializeField, RequiredReference] private CheckoutZone zone;
+        [SerializeField, RequiredReference] private GameObject regularProduct;
+        [SerializeField, RequiredReference] private GameObject meatProduct;
+        [SerializeField, RequiredReference] private ItemScannedEventChannelSO onItemScanned;
+        [SerializeField] private CheckoutItem[] belt;
+        private readonly HashSet<CheckoutItem> pending = new();
+
+        public event Action ServiceCompleted;
+        public int ServedCustomers { get; private set; }
+        public int RemainingOnBelt => pending.Count;
+
+        public bool TryBeginService(IReadOnlyList<ItemType> items)
+        {
+            if (pending.Count != 0 || items == null || items.Count < 2 || items.Count > belt.Length)
+                return false;
+
+            for (var index = 0; index < items.Count; index++)
+            {
+                if (items[index] is not (ItemType.RegularGoods or ItemType.MeatTray))
+                    return false;
+            }
+
+            for (var index = 0; index < items.Count; index++)
+            {
+                var type = items[index];
+                belt[index].Show(type, type == ItemType.MeatTray ? meatProduct : regularProduct);
+                pending.Add(belt[index]);
+            }
+            return true;
+        }
+
+        internal bool CanScan(CheckoutItem item, PlayerInteractor interactor) =>
+            pending.Contains(item) && zone.Contains(interactor);
+
+        internal void TryScan(CheckoutItem item, PlayerInteractor interactor)
+        {
+            if (!CanScan(item, interactor))
+                return;
+
+            pending.Remove(item);
+            item.Hide();
+            var remaining = pending.Count;
+            if (remaining == 0)
+                ServedCustomers++;
+
+            onItemScanned.Raise(new CheckoutScanPayload(item.ItemType, remaining));
+            if (remaining == 0)
+                ServiceCompleted?.Invoke();
+        }
+    }
+}

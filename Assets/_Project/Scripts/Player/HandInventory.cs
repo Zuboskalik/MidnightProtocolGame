@@ -33,5 +33,16 @@ namespace MidnightProtocol.Player
             HeldItem = null;
             return true;
         }
+
+        public bool TryConsume(PickupItem expected)
+        {
+            if (expected == null || HeldItem != expected)
+                return false;
+
+            HeldItem = null;
+            expected.gameObject.SetActive(false);
+            Destroy(expected.gameObject);
+            return true;
+        }
     }
 }

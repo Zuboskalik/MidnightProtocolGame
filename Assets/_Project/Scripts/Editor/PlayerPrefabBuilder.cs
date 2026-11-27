@@ -147,7 +147,7 @@ namespace MidnightProtocol.Editor
             rect.sizeDelta = size;
         }
 
-        private static void SetupPickup(GameObject obj, HandItemKind kind, string prompt)
+        internal static void SetupPickup(GameObject obj, HandItemKind kind, string prompt)
         {
             var pickup = Ensure<PickupItem>(obj);
             var body = obj.GetComponent<Rigidbody>();
