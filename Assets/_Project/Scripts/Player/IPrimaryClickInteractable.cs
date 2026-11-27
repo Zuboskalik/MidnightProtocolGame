@@ -7,6 +7,7 @@ namespace MidnightProtocol.Player
     public interface IHoldInteractable : IPrimaryClickInteractable
     {
         float HoldDuration { get; }
-        void BeginHold(PlayerInteractor interactor);
+        float ContactDelay { get; }
+        void OnHoldContact(PlayerInteractor interactor);
     }
 }

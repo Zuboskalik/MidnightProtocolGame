@@ -98,15 +98,16 @@ namespace MidnightProtocol.Tests
                 yield return Aim(new Vector3(5.25f, 0f, 5.85f), spill.transform.position);
                 yield return TapE();
                 Assert.That(spill.gameObject.activeSelf, Is.True);
-                Assert.That(attempts, Has.Count.EqualTo(1));
+                Assert.That(attempts, Is.Empty);
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 yield return new WaitForSeconds(1.0f);
                 Assert.That(spill.gameObject.activeSelf, Is.True);
+                Assert.That(attempts, Has.Count.EqualTo(1));
                 yield return new WaitForSeconds(1.1f);
                 Assert.That(spill.gameObject.activeSelf, Is.False);
-                Assert.That(attempts, Has.Count.EqualTo(2));
-                Assert.That(attempts[1].SpillType, Is.EqualTo(SpillType.Dirt));
-                Assert.That(attempts[1].MopType, Is.EqualTo(MopType.StandardMop));
+                Assert.That(attempts, Has.Count.EqualTo(1));
+                Assert.That(attempts[0].SpillType, Is.EqualTo(SpillType.Dirt));
+                Assert.That(attempts[0].MopType, Is.EqualTo(MopType.StandardMop));
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 yield return null;
 

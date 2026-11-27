@@ -21,8 +21,10 @@ namespace MidnightProtocol.Player
         private IHoldInteractable holdTarget;
         private InputAction holdAction;
         private float holdStarted;
+        private bool holdContactMade;
 
         public HandInventory Inventory { get; private set; }
+        public Transform View => view;
 
         private void Start()
         {
@@ -57,12 +59,22 @@ namespace MidnightProtocol.Player
             {
                 if (!ReferenceEquals(holdTarget, target) || !holdAction.IsPressed())
                     CancelHold();
-                else if (Time.time - holdStarted >= holdTarget.HoldDuration)
+                else
                 {
-                    var completed = holdTarget;
-                    CancelHold();
-                    completed.Interact(this);
-                    return true;
+                    var elapsed = Time.time - holdStarted;
+                    if (!holdContactMade && elapsed >= holdTarget.ContactDelay)
+                    {
+                        holdContactMade = true;
+                        holdTarget.OnHoldContact(this);
+                    }
+
+                    if (holdTarget != null && elapsed >= holdTarget.HoldDuration)
+                    {
+                        var completed = holdTarget;
+                        CancelHold();
+                        completed.Interact(this);
+                        return true;
+                    }
                 }
             }
 
@@ -76,7 +88,7 @@ namespace MidnightProtocol.Player
                 holdTarget = held;
                 holdAction = pressed;
                 holdStarted = Time.time;
-                held.BeginHold(this);
+                holdContactMade = false;
             }
             else
                 target.Interact(this);

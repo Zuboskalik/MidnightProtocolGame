@@ -42,11 +42,13 @@ namespace MidnightProtocol.Events
     {
         public SpillType SpillType { get; }
         public MopType MopType { get; }
+        public Vector3 WorldPosition { get; }
 
-        public SpillCleanPayload(SpillType spillType, MopType mopType)
+        public SpillCleanPayload(SpillType spillType, MopType mopType, Vector3 worldPosition = default)
         {
             SpillType = spillType;
             MopType = mopType;
+            WorldPosition = worldPosition;
         }
     }
 
@@ -54,11 +56,13 @@ namespace MidnightProtocol.Events
     {
         public ItemType ItemType { get; }
         public int ActiveCustomersInHall { get; }
+        public Vector3 WorldPosition { get; }
 
-        public ShelfStockPayload(ItemType itemType, int activeCustomersInHall)
+        public ShelfStockPayload(ItemType itemType, int activeCustomersInHall, Vector3 worldPosition = default)
         {
             ItemType = itemType;
             ActiveCustomersInHall = activeCustomersInHall;
+            WorldPosition = worldPosition;
         }
     }
 

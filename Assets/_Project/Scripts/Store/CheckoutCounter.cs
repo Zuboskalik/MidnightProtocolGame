@@ -18,6 +18,9 @@ namespace MidnightProtocol.Store
         public event Action ServiceCompleted;
         public int ServedCustomers { get; private set; }
         public int RemainingOnBelt => pending.Count;
+        public Vector3 CheckoutForward => transform.position - zone.transform.position;
+
+        public bool ContainsPlayer(PlayerInteractor player) => zone.Contains(player);
 
         public bool TryBeginService(IReadOnlyList<ItemType> items)
         {
@@ -40,7 +43,7 @@ namespace MidnightProtocol.Store
         }
 
         internal bool CanScan(CheckoutItem item, PlayerInteractor interactor) =>
-            pending.Contains(item) && zone.Contains(interactor);
+            pending.Contains(item) && ContainsPlayer(interactor);
 
         public void CancelService()
         {

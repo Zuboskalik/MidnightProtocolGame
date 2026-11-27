@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b341703492f7944b2317a2b33e3b22, type: 3}
+  m_Name: R-01
+  m_EditorClassIdentifier: MidnightProtocol.Rules::MidnightProtocol.Rules.RuleDefinitionSO
+  ruleId: R-01
+  handwrittenText: "\u0415\u0421\u041B\u0418 \u041D\u0410 \u041A\u0410\u0421\u0421\u0415 \u0415\u0421\u0422\u042C \u0422\u041E\u0412\u0410\u0420 - \u041D\u0415 \u041E\u0411\u041E\u0420\u0410\u0427\u0418\u0412\u0410\u0419\u0421\u042F"
+  accessibleText: "\u041F\u043E\u043A\u0430 \u043D\u0430 \u043A\u0430\u0441\u0441\u0435 \u0435\u0441\u0442\u044C \u043D\u0435\u043F\u0440\u043E\u0431\u0438\u0442\u044B\u0435 \u0442\u043E\u0432\u0430\u0440\u044B, \u0441\u043C\u043E\u0442\u0440\u0438 \u0432 \u0441\u0442\u043E\u0440\u043E\u043D\u0443 \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F."
+  marginIcon: {fileID: 0}
+  severityDelta: 1
+  validatorType: 0

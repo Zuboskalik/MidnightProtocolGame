@@ -30,7 +30,8 @@ namespace MidnightProtocol.Store
 
             Instantiate(productModel, display);
             IsStocked = true;
-            onShelfStocked.Raise(new ShelfStockPayload(allowedItemType, occupancy.ActiveCustomersInHall));
+            onShelfStocked.Raise(new ShelfStockPayload(
+                allowedItemType, occupancy.ActiveCustomersInHall, display.position));
         }
     }
 }
