@@ -1,0 +1,5 @@
+{
+    "name": "MidnightProtocol.PlayModeTests",
+    "references": ["Unity.AI.Navigation"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

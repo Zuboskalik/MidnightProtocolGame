@@ -45,7 +45,7 @@
   - **Проверка (Verify):**
     Запуск `blender --background --python tools/blender_gen/generate_all_assets.py` завершается с кодом `0`; в `Assets/_Project/Art/Models/` присутствуют все FBX и корректно импортируются Unity.
 
-- [ ] **T-03: Сборка базовой сцены `Store_Shift01.unity` и запекание NavMesh**
+- [x] **T-03: Сборка базовой сцены `Store_Shift01.unity` и запекание NavMesh**
   - **Действия:**
     1. Реализовать CLI-команду `mp.build-greybox`, создающую `Assets/_Project/Scenes/Store_Shift01.unity` по координатам из раздела 5 `sdd/plan.md` (зал 12×14 м, касса лицом к `Z=0`, 3 стеллажа 2.1 м, мясная витрина в тупике, кладовая с дверью и выключателем).
     2. Расставить слои (`Walls`, `Shelves`), коллайдеры, `NavMeshSurface` и запечь NavMesh.
