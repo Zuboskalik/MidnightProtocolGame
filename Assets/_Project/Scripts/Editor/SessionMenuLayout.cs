@@ -167,7 +167,7 @@ namespace MidnightProtocol.Editor
             return image;
         }
 
-        internal static void Set(Component component, Action<SerializedObject> configure)
+        internal static void Set(UnityEngine.Object component, Action<SerializedObject> configure)
         {
             using var data = new SerializedObject(component);
             configure(data);

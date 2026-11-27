@@ -3,7 +3,27 @@ guid: 95e82376eaa3cc948a43dbf727a39d8a
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Rubber
+    second: {fileID: 2100000, guid: f6bef714d1c48ea4f8a352e6bc83eb96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Shelf
+    second: {fileID: 2100000, guid: 124c019bdd4cdde4a99d7a0d27736325, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Steel
+    second: {fileID: 2100000, guid: 5438fd447857ccf49bec593aaf425960, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Trim
+    second: {fileID: 2100000, guid: 1c61eff6403e91c4985144b662ecfb7f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

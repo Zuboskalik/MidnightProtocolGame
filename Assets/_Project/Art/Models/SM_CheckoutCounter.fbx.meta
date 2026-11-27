@@ -3,7 +3,37 @@ guid: 2defe4a62a9c18a489a96e9a2e10569d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_ColdLight
+    second: {fileID: 2100000, guid: aa2181d2fef6146478da05bb79a72d70, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Counter
+    second: {fileID: 2100000, guid: ef725185113f3fe4391855a516bdb1a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_CounterTop
+    second: {fileID: 2100000, guid: aecb5cff6a6343549bf2a898d522a1b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Rubber
+    second: {fileID: 2100000, guid: f6bef714d1c48ea4f8a352e6bc83eb96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Scan
+    second: {fileID: 2100000, guid: 3630f5d121347f9478056900de262a0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Steel
+    second: {fileID: 2100000, guid: 5438fd447857ccf49bec593aaf425960, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

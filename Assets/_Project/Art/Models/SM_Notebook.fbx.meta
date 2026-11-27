@@ -3,7 +3,22 @@ guid: f7923b8ef44fd47458c417ff8ea01815
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Binding
+    second: {fileID: 2100000, guid: 8cac397f52fbf7d44a78f2dff77dca99, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Cover
+    second: {fileID: 2100000, guid: e0eca3d726d0eb04a8c3a41e54ea8ee2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Paper
+    second: {fileID: 2100000, guid: 8f556855b52b4e7409e14ec1c91e9961, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

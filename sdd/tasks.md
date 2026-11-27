@@ -145,7 +145,7 @@
 
 ## Milestone 5: Графика PS1, 3D-аудио с окклюзией и полировка
 
-- [ ] **T-12: Шейдер PS1, 480×270 рендер и URP Dither Feature**
+- [x] **T-12: Шейдер PS1, 480×270 рендер и URP Dither Feature**
   - **Действия:**
     1. Реализовать `PS1_Surface.shader` (URP: screen-space vertex snapping через `_PsxJitterAmount`, мягкий affine mapping `0.35`, vertex lighting, URP Fog).
     2. Настроить рендер камеры в `RenderTexture 480x270` (`Point`) + URP `PS1_DitherPass` (15-bit + Bayer 4×4).

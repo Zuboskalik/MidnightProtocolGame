@@ -3,7 +3,17 @@ guid: 38949bc089496bf4e9062adac30bfb2f
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_BlueGrip
+    second: {fileID: 2100000, guid: 2d4148de95c29964bafe3de052b00643, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_BluePad
+    second: {fileID: 2100000, guid: 967e5780f64ac9940befd4354c130cc6, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

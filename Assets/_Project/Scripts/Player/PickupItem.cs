@@ -19,6 +19,9 @@ namespace MidnightProtocol.Player
 
         private BoxCollider itemCollider;
         private Rigidbody body;
+        private Renderer[] renderers;
+        private MaterialPropertyBlock renderProperties;
+        private static readonly int JitterMask = Shader.PropertyToID("_PsxJitterMask");
 
         public HandItemKind Kind => kind;
         public bool IsHeld { get; private set; }
@@ -28,6 +31,8 @@ namespace MidnightProtocol.Player
         {
             itemCollider = GetComponent<BoxCollider>();
             body = GetComponent<Rigidbody>();
+            renderers = GetComponentsInChildren<Renderer>(true);
+            renderProperties = new MaterialPropertyBlock();
         }
 
         public bool CanInteract(PlayerInteractor interactor) => !IsHeld && interactor.Inventory.HeldItem == null;
@@ -40,6 +45,7 @@ namespace MidnightProtocol.Player
             transform.SetParent(hand, worldPositionStays: true);
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(heldEulerAngles));
             IsHeld = true;
+            SetJitterMask(0f);
         }
 
         internal bool CanDropAt(Vector3 position, Quaternion rotation)
@@ -58,6 +64,17 @@ namespace MidnightProtocol.Player
             itemCollider.enabled = true;
             body.isKinematic = false;
             IsHeld = false;
+            SetJitterMask(1f);
+        }
+
+        private void SetJitterMask(float amount)
+        {
+            foreach (var renderer in renderers)
+            {
+                renderer.GetPropertyBlock(renderProperties);
+                renderProperties.SetFloat(JitterMask, amount);
+                renderer.SetPropertyBlock(renderProperties);
+            }
         }
     }
 }

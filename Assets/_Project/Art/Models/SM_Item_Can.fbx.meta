@@ -3,7 +3,27 @@ guid: ecb3adf7d6a35494dbd1691e5257db0c
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Aluminium
+    second: {fileID: 2100000, guid: 521cf1775a2f0454888cbcd71540433a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_CanLabel
+    second: {fileID: 2100000, guid: a0cbcc8a2b71bd84c823f5176578e922, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_CanStripe
+    second: {fileID: 2100000, guid: 5cee79247d8873b45819bee020bf6ecf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Steel
+    second: {fileID: 2100000, guid: 5438fd447857ccf49bec593aaf425960, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

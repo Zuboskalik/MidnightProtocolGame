@@ -3,7 +3,27 @@ guid: 35ca2f682320b784fa7d348656ba3d68
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Rocker
+    second: {fileID: 2100000, guid: 031e9998d4eaec34cb472dc83d2b1aef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Rubber
+    second: {fileID: 2100000, guid: f6bef714d1c48ea4f8a352e6bc83eb96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Steel
+    second: {fileID: 2100000, guid: 5438fd447857ccf49bec593aaf425960, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_SwitchPlate
+    second: {fileID: 2100000, guid: 4e4a7a60ad31794498e3fd6b32d091b9, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

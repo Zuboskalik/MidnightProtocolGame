@@ -91,7 +91,9 @@ namespace MidnightProtocol.Tests
             Assert.That(customer.State, Is.EqualTo(CustomerState.Exit));
             yield return Until(() => customer == null, "выход из магазина");
             Assert.That(occupancy.ActiveCustomersInHall, Is.Zero);
-            Assert.That(spawner.TrySpawnNext(), Is.True);
+            if (spawner.ActiveCustomer == null)
+                Assert.That(spawner.TrySpawnNext(), Is.True);
+            Assert.That(spawner.SpawnedCount, Is.EqualTo(2));
             var blackCoat = spawner.ActiveCustomer;
             Assert.That(blackCoat.CustomerType, Is.EqualTo(CustomerType.BlackCoat));
             Assert.That(blackCoat.HeadTarget.gameObject.layer, Is.EqualTo(LayerMask.NameToLayer("CustomerHead")));

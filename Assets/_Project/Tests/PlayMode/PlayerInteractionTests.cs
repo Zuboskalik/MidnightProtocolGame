@@ -86,6 +86,10 @@ namespace MidnightProtocol.Tests
             Assert.That(inventory.HeldItem.Kind, Is.EqualTo(HandItemKind.StandardMop));
             Assert.That(standard.transform.parent, Is.EqualTo(hand));
             Assert.That(standard.GetComponent<BoxCollider>().enabled, Is.False);
+            var materialProperties = new MaterialPropertyBlock();
+            var mopRenderer = standard.GetComponentInChildren<Renderer>();
+            mopRenderer.GetPropertyBlock(materialProperties);
+            Assert.That(materialProperties.GetFloat("_PsxJitterMask"), Is.Zero);
             Assert.That(inventory.TryPickUp(red), Is.False);
             Assert.That(prompt.text, Is.Empty);
 
@@ -96,6 +100,8 @@ namespace MidnightProtocol.Tests
             Assert.That(inventory.HeldItem, Is.Null);
             Assert.That(standard.transform.parent, Is.Null);
             Assert.That(standard.GetComponent<BoxCollider>().enabled, Is.True);
+            mopRenderer.GetPropertyBlock(materialProperties);
+            Assert.That(materialProperties.GetFloat("_PsxJitterMask"), Is.EqualTo(1f));
             Assert.That(standard.GetComponent<Rigidbody>().isKinematic, Is.False);
         }
 

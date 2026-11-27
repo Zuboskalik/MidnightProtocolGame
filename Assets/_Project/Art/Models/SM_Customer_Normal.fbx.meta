@@ -3,7 +3,42 @@ guid: 0055eae6a8515c640a1ae8cfc999a11d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Coat
+    second: {fileID: 2100000, guid: 907d06dbe392b9e428d5e66e3e4df91b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Denim
+    second: {fileID: 2100000, guid: 463b50822dbe16241a1b109587ab0970, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Hair
+    second: {fileID: 2100000, guid: 6fc879034dfe01f4ebf5f9b21e86adf5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Jacket
+    second: {fileID: 2100000, guid: 2728af61b7cf7504a9bd5e78876ce99f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Rubber
+    second: {fileID: 2100000, guid: f6bef714d1c48ea4f8a352e6bc83eb96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Shirt
+    second: {fileID: 2100000, guid: 83b6d2860bc75dd49b706f321ab4fc9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Skin
+    second: {fileID: 2100000, guid: fbbebf5c2353ecb498959fdbd206e6d3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

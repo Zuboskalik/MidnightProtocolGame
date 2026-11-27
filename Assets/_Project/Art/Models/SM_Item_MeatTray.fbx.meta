@@ -3,7 +3,27 @@ guid: 7aa5d7a645ccb5b46a53cc35d100a4be
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Film
+    second: {fileID: 2100000, guid: 1dcde4c9b6142f548bc1c8fd013f35aa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Foam
+    second: {fileID: 2100000, guid: e17534fd7e6096c4f82c19103de2cbb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Marbling
+    second: {fileID: 2100000, guid: a3e956ab0cb582c48b1f35f2639ac219, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Meat
+    second: {fileID: 2100000, guid: 3be33e2fb6276cc478bfb5bb3ddf6c63, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

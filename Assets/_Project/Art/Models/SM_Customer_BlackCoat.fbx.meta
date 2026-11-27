@@ -3,7 +3,32 @@ guid: 4ef6bd339640ceb45952ce677436892d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Coat
+    second: {fileID: 2100000, guid: 907d06dbe392b9e428d5e66e3e4df91b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_HatBand
+    second: {fileID: 2100000, guid: efa2f865ef03805459b372e4f6ba9302, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Lapel
+    second: {fileID: 2100000, guid: 2497206974c54374398a285b7513f564, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_PaleSkin
+    second: {fileID: 2100000, guid: 85cf422f6adfad647b3ce50c94581c4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PS1_Rubber
+    second: {fileID: 2100000, guid: f6bef714d1c48ea4f8a352e6bc83eb96, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
