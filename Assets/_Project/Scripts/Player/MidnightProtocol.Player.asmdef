@@ -1,0 +1,4 @@
+{
+    "name": "MidnightProtocol.Player",
+    "references": ["MidnightProtocol.Core", "Unity.InputSystem", "UnityEngine.UI"]
+}
