@@ -68,20 +68,27 @@ namespace MidnightProtocol.Tests
             MovePlayer(player, root.Find("Checkout/PlayerSpawn").position);
             var checkout = root.GetComponentInChildren<CheckoutCounter>();
             var belt = root.Find("Checkout/CheckoutBelt");
-            for (var index = 0; index < 5; index++)
-            {
-                Assert.That(checkout.TryBeginService(new[] { ItemType.RegularGoods, ItemType.RegularGoods }), Is.True);
-                ScanBelt(belt, player);
-            }
             var spawner = root.GetComponentInChildren<CustomerSpawner>();
             entrance.TrySetOpen(true);
-            Assert.That(spawner.TrySpawnNext(), Is.True);
-            var customer = spawner.ActiveCustomer;
-            var agent = customer.GetComponent<NavMeshAgent>();
-            agent.speed = 15f;
-            agent.acceleration = 60f;
-            yield return Until(() => customer.State == CustomerState.Wait, "последний покупатель у кассы");
-            ScanBelt(belt, player);
+            for (var index = 0; index < 6; index++)
+            {
+                var customer = spawner.ActiveCustomer;
+                if (customer == null)
+                {
+                    Assert.That(spawner.TrySpawnNext(), Is.True);
+                    customer = spawner.ActiveCustomer;
+                }
+                Assert.That(customer.CustomerType, Is.EqualTo(spawner.ScheduledType(index)));
+                var agent = customer.GetComponent<NavMeshAgent>();
+                agent.speed = 15f;
+                agent.acceleration = 60f;
+                yield return Until(() => customer.State == CustomerState.Wait, $"покупатель {index + 1} у кассы");
+                ScanBelt(belt, player);
+                Assert.That(checkout.ServedCustomers, Is.EqualTo(index + 1));
+                if (index < 5)
+                    yield return Until(() => spawner.ActiveCustomer == null, $"выход покупателя {index + 1}");
+            }
+            Assert.That(spawner.SpawnedCount, Is.EqualTo(6));
             Assert.That(checkout.ServedCustomers, Is.EqualTo(6));
             Assert.That(clock.text, Is.EqualTo("05:00"));
             Assert.That(manager.Phase, Is.EqualTo(ShiftPhase.CloseRegister));

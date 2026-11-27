@@ -756,8 +756,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1351183789364755309}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.082, y: 0.055}
-  m_AnchorMax: {x: 0.918, y: 0.33}
+  m_AnchorMin: {x: 0.082, y: 0.03}
+  m_AnchorMax: {x: 0.918, y: 0.345}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}

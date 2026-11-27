@@ -96,7 +96,7 @@ namespace MidnightProtocol.Editor
             heading.text = "Правила смены";
             var leftRules = Label(left, "Rules", new(0.082f, 0.115f), new(0.918f, 0.76f), handwritten);
             var rightRules = Label(right, "Rules", new(0.082f, 0.36f), new(0.918f, 0.79f), handwritten);
-            var closing = Label(right, "ClosingChecklist", new(0.082f, 0.055f), new(0.918f, 0.33f), handwritten);
+            var closing = Label(right, "ClosingChecklist", new(0.082f, 0.03f), new(0.918f, 0.345f), handwritten);
             spread.gameObject.SetActive(false);
 
             var previousSettings = canvasRoot.Find("NotebookSettings");
