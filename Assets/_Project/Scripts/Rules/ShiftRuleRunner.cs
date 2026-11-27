@@ -30,6 +30,12 @@ namespace MidnightProtocol.Rules
             }
         }
 
+        public void StopRules()
+        {
+            foreach (var rule in GetComponents<RuleValidatorBase>())
+                rule.DisableRule();
+        }
+
         private RuleValidatorBase CreateRule(RuleValidatorType type)
         {
             switch (type)

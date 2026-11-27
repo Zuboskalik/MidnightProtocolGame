@@ -99,13 +99,9 @@ namespace MidnightProtocol.Editor
             var closing = Label(right, "ClosingChecklist", new(0.082f, 0.055f), new(0.918f, 0.33f), handwritten);
             spread.gameObject.SetActive(false);
 
-            var settingsPanel = Paper(canvasRoot, "NotebookSettings", new(0.20f, 0.82f), new(0.80f, 0.977f),
-                new Color32(34, 30, 29, 255));
-            var settings = Label(settingsPanel, "FontMode", new(0.045f, 0.13f), new(0.955f, 0.87f), readable);
-            settings.alignment = TextAnchor.MiddleCenter;
-            settings.fontSize = 30;
-            settings.color = new Color32(255, 243, 222, 255);
-            settingsPanel.gameObject.SetActive(false);
+            var previousSettings = canvasRoot.Find("NotebookSettings");
+            if (previousSettings != null)
+                Object.DestroyImmediate(previousSettings.gameObject);
 
             using var properties = new SerializedObject(PlayerPrefabBuilder.Ensure<NotebookUI>(canvasRoot.gameObject));
             PlayerPrefabBuilder.SetReference(properties, "controller", controller);
@@ -115,7 +111,6 @@ namespace MidnightProtocol.Editor
             PlayerPrefabBuilder.SetReference(properties, "leftRules", leftRules);
             PlayerPrefabBuilder.SetReference(properties, "rightRules", rightRules);
             PlayerPrefabBuilder.SetReference(properties, "closing", closing);
-            PlayerPrefabBuilder.SetReference(properties, "settings", settings);
             PlayerPrefabBuilder.SetReference(properties, "handwrittenFont", handwritten);
             PlayerPrefabBuilder.SetReference(properties, "readableFont", readable);
             properties.ApplyModifiedPropertiesWithoutUndo();

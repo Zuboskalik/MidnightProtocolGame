@@ -31,6 +31,7 @@ namespace MidnightProtocol.AI
         private float stateStarted;
         private bool hasDestination;
         private bool waitingForService;
+        private SubtitleEventChannelSO onSubtitleRequested;
 
         public CustomerType CustomerType => customerType;
         public CustomerState State { get; private set; }
@@ -38,6 +39,8 @@ namespace MidnightProtocol.AI
         public float CheckoutWaitSeconds { get; private set; }
         public bool IsImpatient { get; private set; }
         public event Action BecameImpatient;
+
+        internal void SetSubtitleChannel(SubtitleEventChannelSO channel) => onSubtitleRequested = channel;
 
         private void Awake()
         {
@@ -72,7 +75,8 @@ namespace MidnightProtocol.AI
                 case CustomerState.Enter:
                     if (Arrived())
                     {
-                        audioSource.PlayOneShot(doorChime);
+                        audioSource.PlayOneShot(doorChime, GamePreferences.Sfx);
+                        onSubtitleRequested?.Raise(new SubtitlePayload("[Звонок двери]", 2f));
                         MoveTo(CustomerState.Shelf, shelf);
                     }
                     break;
@@ -101,7 +105,7 @@ namespace MidnightProtocol.AI
                     if (!IsImpatient && CheckoutWaitSeconds >= 45f)
                     {
                         IsImpatient = true;
-                        audioSource.PlayOneShot(impatientKnock);
+                        audioSource.PlayOneShot(impatientKnock, GamePreferences.Sfx);
                         BecameImpatient?.Invoke();
                     }
                     break;

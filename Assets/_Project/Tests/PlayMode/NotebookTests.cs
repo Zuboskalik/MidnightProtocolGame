@@ -49,7 +49,10 @@ namespace MidnightProtocol.Tests
             var left = spread.Find("LeftPage/Rules").GetComponent<Text>();
             var right = spread.Find("RightPage/Rules").GetComponent<Text>();
             var closing = spread.Find("RightPage/ClosingChecklist").GetComponent<Text>();
-            var settings = player.transform.Find("NotebookCanvas/NotebookSettings");
+            var greybox = scene.GetRootGameObjects().Single(go => go.name == "Greybox").transform;
+            var menu = greybox.Find("Shift/SessionMenu/Overlay");
+            var settings = menu.Find("Settings");
+            var fontToggle = settings.Find("Font/Control").GetComponent<Button>();
             yield return null;
 
             var originalMode = notebook.ReadableFont;
@@ -58,6 +61,7 @@ namespace MidnightProtocol.Tests
             var time = Time.time;
             Assert.That(leftHand.gameObject.activeSelf, Is.False);
             Assert.That(spread.gameObject.activeSelf, Is.False);
+            Assert.That(closing.enabled, Is.False);
 
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Tab, Key.LeftShift));
             yield return null;
@@ -74,16 +78,24 @@ namespace MidnightProtocol.Tests
             Assert.That(Time.time, Is.GreaterThan(time));
 
             yield return Press(Key.Escape);
+            Assert.That(menu.gameObject.activeInHierarchy, Is.True);
+            Assert.That(Time.timeScale, Is.Zero);
+            menu.Find("Actions/OpenSettings").GetComponent<Button>().onClick.Invoke();
             Assert.That(settings.gameObject.activeInHierarchy, Is.True);
             if (originalMode)
-                yield return Press(Key.Enter);
+            {
+                fontToggle.onClick.Invoke();
+                yield return null;
+            }
 
             CheckPage(left, right, closing);
             Assert.That(left.font.name, Does.Contain("Caveat"));
             Assert.That(left.text, Does.Contain("НЕ ОБОРАЧИВАЙСЯ"));
             var handwritten = left.font;
 
-            yield return Press(Key.Enter);
+            fontToggle.onClick.Invoke();
+            yield return null;
+            yield return null;
             Assert.That(notebook.ReadableFont, Is.True);
             Assert.That(PlayerPrefs.GetInt(key), Is.EqualTo(1));
             Assert.That(left.font, Is.Not.SameAs(handwritten));
@@ -92,9 +104,11 @@ namespace MidnightProtocol.Tests
             CheckPage(left, right, closing);
 
             if (!originalMode)
-                yield return Press(Key.Enter);
+                fontToggle.onClick.Invoke();
+            settings.Find("Back").GetComponent<Button>().onClick.Invoke();
             yield return Press(Key.Escape);
-            Assert.That(settings.gameObject.activeSelf, Is.False);
+            Assert.That(menu.gameObject.activeSelf, Is.False);
+            Assert.That(Time.timeScale, Is.EqualTo(timeScale));
             yield return Press(Key.Tab);
             Assert.That(notebook.IsOpen, Is.False);
             yield return new WaitForSecondsRealtime(0.33f);

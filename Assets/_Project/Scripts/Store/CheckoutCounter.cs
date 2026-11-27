@@ -17,6 +17,7 @@ namespace MidnightProtocol.Store
 
         public event Action ServiceCompleted;
         public int ServedCustomers { get; private set; }
+        public bool IsClosed { get; private set; }
         public int RemainingOnBelt => pending.Count;
         public Vector3 CheckoutForward => transform.position - zone.transform.position;
 
@@ -24,7 +25,7 @@ namespace MidnightProtocol.Store
 
         public bool TryBeginService(IReadOnlyList<ItemType> items)
         {
-            if (pending.Count != 0 || items == null || items.Count < 2 || items.Count > belt.Length)
+            if (IsClosed || pending.Count != 0 || items == null || items.Count < 2 || items.Count > belt.Length)
                 return false;
 
             for (var index = 0; index < items.Count; index++)
@@ -41,6 +42,8 @@ namespace MidnightProtocol.Store
             }
             return true;
         }
+
+        public void Close() => IsClosed = true;
 
         internal bool CanScan(CheckoutItem item, PlayerInteractor interactor) =>
             pending.Contains(item) && ContainsPlayer(interactor);

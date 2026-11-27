@@ -13,7 +13,7 @@ namespace MidnightProtocol.Escalation
             if (collision.relativeVelocity.sqrMagnitude < 0.25f)
                 return;
 
-            AudioSource.PlayClipAtPoint(clip, collision.GetContact(0).point, 0.7f);
+            AudioSource.PlayClipAtPoint(clip, collision.GetContact(0).point, 0.7f * GamePreferences.Sfx);
             Destroy(this);
         }
     }

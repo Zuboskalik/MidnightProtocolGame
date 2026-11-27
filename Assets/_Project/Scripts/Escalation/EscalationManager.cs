@@ -25,6 +25,7 @@ namespace MidnightProtocol.Escalation
         private float huntStarted;
         private float escapedAt;
         private bool escaping;
+        private bool ended;
 
         public int Level => progress.Level;
         public bool EscapeUsed => progress.EscapeUsed;
@@ -35,7 +36,7 @@ namespace MidnightProtocol.Escalation
 
         private void OnViolation(RuleViolationPayload violation)
         {
-            if (!progress.ApplyPenalty(violation.SeverityDelta))
+            if (ended || !progress.ApplyPenalty(violation.SeverityDelta))
                 return;
 
             if (Level == 3 && EscapeUsed)
@@ -59,7 +60,7 @@ namespace MidnightProtocol.Escalation
 
         private void Update()
         {
-            if (Level != 3 || IsFailed)
+            if (ended || Level != 3 || IsFailed)
                 return;
 
             if (escaping)
@@ -88,6 +89,13 @@ namespace MidnightProtocol.Escalation
             }
             else if (stalker.HasReachedPlayer())
                 FailShift();
+        }
+
+        public void EndShift()
+        {
+            ended = true;
+            stalker.Hide();
+            effects.EndShift();
         }
 
         private void FailShift()

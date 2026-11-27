@@ -1,0 +1,5 @@
+{
+    "name": "MidnightProtocol.Shift",
+    "references": ["MidnightProtocol.Core", "MidnightProtocol.Events", "MidnightProtocol.Rules", "MidnightProtocol.AI",
+        "MidnightProtocol.Player", "MidnightProtocol.Store", "MidnightProtocol.Escalation", "MidnightProtocol.UI", "UnityEngine.UI"]
+}

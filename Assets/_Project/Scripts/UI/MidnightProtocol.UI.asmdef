@@ -1,4 +1,4 @@
 {
     "name": "MidnightProtocol.UI",
-    "references": ["MidnightProtocol.Core", "MidnightProtocol.Player", "MidnightProtocol.Rules", "UnityEngine.UI"]
+    "references": ["MidnightProtocol.Core", "MidnightProtocol.Events", "MidnightProtocol.Player", "MidnightProtocol.Rules", "Unity.InputSystem", "UnityEngine.UI"]
 }

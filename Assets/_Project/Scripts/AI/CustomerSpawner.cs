@@ -18,10 +18,12 @@ namespace MidnightProtocol.AI
         [SerializeField, RequiredReference] private Transform exitPoint;
         [SerializeField] private Transform[] shelfPoints;
         [SerializeField] private CustomerType[] schedule;
+        [SerializeField] private SubtitleEventChannelSO onSubtitleRequested;
         [SerializeField, Min(0f)] private float spawnInterval = 8f;
 
         private float nextSpawn;
         public int SpawnedCount { get; private set; }
+        public bool AdmissionClosed { get; private set; }
         public CustomerAgent ActiveCustomer { get; private set; }
         public int ScheduledCount => schedule.Length;
         public CustomerType ScheduledType(int index) => schedule[index];
@@ -30,7 +32,7 @@ namespace MidnightProtocol.AI
 
         private void Update()
         {
-            if (Time.time >= nextSpawn && ActiveCustomer == null && SpawnedCount < ScheduledCount)
+            if (!AdmissionClosed && Time.time >= nextSpawn && ActiveCustomer == null && SpawnedCount < ScheduledCount)
             {
                 if (!TrySpawnNext())
                     nextSpawn = Time.time + 0.5f;
@@ -39,7 +41,7 @@ namespace MidnightProtocol.AI
 
         public bool TrySpawnNext()
         {
-            if (ActiveCustomer != null || SpawnedCount >= ScheduledCount || !entranceDoor.IsOpen)
+            if (AdmissionClosed || ActiveCustomer != null || SpawnedCount >= ScheduledCount || !entranceDoor.IsOpen)
                 return false;
 
             var prefab = schedule[SpawnedCount] == CustomerType.BlackCoat ? blackCoat : normal;
@@ -49,6 +51,7 @@ namespace MidnightProtocol.AI
                 return false;
 
             var customer = Instantiate(prefab, spawn.position, spawnPoint.rotation, transform);
+            customer.SetSubtitleChannel(onSubtitleRequested);
             var order = SpawnedCount % 2 == 0
                 ? new[] { ItemType.RegularGoods, ItemType.RegularGoods }
                 : new[] { ItemType.RegularGoods, ItemType.RegularGoods, ItemType.RegularGoods };
@@ -65,5 +68,7 @@ namespace MidnightProtocol.AI
             nextSpawn = Time.time + spawnInterval;
             return true;
         }
+
+        public void StopAdmission() => AdmissionClosed = true;
     }
 }

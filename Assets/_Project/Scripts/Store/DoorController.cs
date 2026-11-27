@@ -1,3 +1,4 @@
+using System;
 using MidnightProtocol.Events;
 using MidnightProtocol.Player;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace MidnightProtocol.Store
         public bool IsOpen { get; private set; }
         public bool IsLocked { get; private set; }
         public bool Lockable => lockable;
+        public event Action<bool> LockChanged;
         public string InteractionPrompt => IsOpen ? "Закрыть дверь" : "Открыть дверь";
 
         private void Awake()
@@ -50,6 +52,7 @@ namespace MidnightProtocol.Store
             IsLocked = locked;
             if (locked)
                 TrySetOpen(false);
+            LockChanged?.Invoke(locked);
             return true;
         }
 

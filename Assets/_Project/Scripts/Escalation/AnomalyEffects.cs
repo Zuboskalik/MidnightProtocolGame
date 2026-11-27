@@ -24,6 +24,7 @@ namespace MidnightProtocol.Escalation
         private float muteUntil;
         private float nextKnock;
         private int knocksLeft;
+        private float ambienceVolume;
 
         private void Awake()
         {
@@ -41,6 +42,7 @@ namespace MidnightProtocol.Escalation
             attack = AnomalyAudio.CreateGrowl("Финал атаки", 0.38f, 86f);
             impact = AnomalyAudio.CreateImpact();
             ambience.clip = hum;
+            ambienceVolume = ambience.volume;
         }
 
         private void Start() => ambience.Play();
@@ -51,7 +53,7 @@ namespace MidnightProtocol.Escalation
             switch (nextLevel)
             {
                 case 1:
-                    cues.PlayOneShot(whisper);
+                    cues.PlayOneShot(whisper, GamePreferences.Sfx);
                     DropTwoCans();
                     break;
                 case 2 when !recovered:
@@ -59,7 +61,7 @@ namespace MidnightProtocol.Escalation
                     ambience.mute = true;
                     break;
                 case 3:
-                    cues.PlayOneShot(hunt);
+                    cues.PlayOneShot(hunt, GamePreferences.Sfx);
                     break;
             }
 
@@ -75,13 +77,14 @@ namespace MidnightProtocol.Escalation
         public void PlayAttack()
         {
             cues.Stop();
-            cues.PlayOneShot(attack);
+            cues.PlayOneShot(attack, GamePreferences.Sfx);
             ambience.mute = true;
             level = 0;
         }
 
         private void Update()
         {
+            ambience.volume = ambienceVolume * GamePreferences.Ambient;
             if (level > 0)
             {
                 UpdateLights();
@@ -91,9 +94,18 @@ namespace MidnightProtocol.Escalation
             if (knocksLeft == 0 || Time.time < nextKnock)
                 return;
 
-            storageKnocks.PlayOneShot(knockClip);
+            storageKnocks.PlayOneShot(knockClip, GamePreferences.Sfx);
             knocksLeft--;
             nextKnock = Time.time + 1f;
+        }
+
+        public void EndShift()
+        {
+            level = 0;
+            knocksLeft = 0;
+            ambience.Stop();
+            cues.Stop();
+            storageKnocks.Stop();
         }
 
         private void UpdateLights()

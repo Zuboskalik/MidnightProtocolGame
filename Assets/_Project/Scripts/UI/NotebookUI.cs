@@ -15,19 +15,25 @@ namespace MidnightProtocol.UI
         [SerializeField, RequiredReference] private Text leftRules;
         [SerializeField, RequiredReference] private Text rightRules;
         [SerializeField, RequiredReference] private Text closing;
-        [SerializeField, RequiredReference] private Text settings;
         [SerializeField, RequiredReference] private Font handwrittenFont;
         [SerializeField, RequiredReference] private Font readableFont;
 
         private static readonly Color HandwrittenInk = new(0.22f, 0.16f, 0.14f);
         private static readonly Color ReadableInk = new(0.08f, 0.07f, 0.055f);
         private bool renderedReadable;
+        private int closingStep = -1;
 
         private void Start() => RefreshText();
 
         public void SetShift(ShiftConfigSO config)
         {
             shift = config;
+            RefreshText();
+        }
+
+        public void SetClosingStep(int step)
+        {
+            closingStep = step;
             RefreshText();
         }
 
@@ -38,7 +44,6 @@ namespace MidnightProtocol.UI
             var offset = controller.ViewportOffset;
             spread.anchorMin = bounds.min + offset;
             spread.anchorMax = bounds.max + offset;
-            settings.transform.parent.gameObject.SetActive(controller.SettingsOpen);
 
             if (renderedReadable != controller.ReadableFont)
                 RefreshText();
@@ -71,11 +76,10 @@ namespace MidnightProtocol.UI
 
             var checklist = new StringBuilder("Закрытие смены");
             for (var index = 0; index < shift.ClosingChecklist.Count; index++)
-                checklist.Append('\n').Append(index + 1).Append(". ").Append(shift.ClosingChecklist[index]);
+                checklist.Append('\n').Append(index < closingStep ? "[x] " : "[ ] ")
+                    .Append(shift.ClosingChecklist[index]);
             closing.text = checklist.ToString();
-
-            var mode = renderedReadable ? "Печатный (читаемый)" : "Рукописный (атмосферный)";
-            settings.text = $"Шрифт блокнота   /   {mode}\nEnter - сменить   ·   Esc - закрыть";
+            closing.enabled = closingStep >= 0;
         }
 
         private static void SetTypography(Text text, Font font, Color color, int size)
