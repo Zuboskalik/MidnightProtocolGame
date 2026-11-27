@@ -4,7 +4,6 @@ Shader "Midnight Protocol/PS1 Surface"
     {
         [MainTexture] _BaseMap ("Texture", 2D) = "white" {}
         [MainColor] _BaseColor ("Color", Color) = (1,1,1,1)
-        _PsxAffineStrength ("Affine", Range(0,1)) = 0.35
         _PsxJitterMask ("Vertex Snapping", Range(0,1)) = 1
         _WorldTile ("World Texture Repeats Per Metre", Float) = 0
         _Cutoff ("Alpha Cutoff", Range(0,1)) = 0
@@ -34,7 +33,6 @@ Shader "Midnight Protocol/PS1 Surface"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
-                half _PsxAffineStrength;
                 half _PsxJitterMask;
                 float _WorldTile;
                 half _Cutoff;
@@ -53,9 +51,8 @@ Shader "Midnight Protocol/PS1 Surface"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
-                float3 affineUV : TEXCOORD1;
-                half3 lighting : TEXCOORD2;
-                float fogDistance : TEXCOORD3;
+                half3 lighting : TEXCOORD1;
+                float fogDistance : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -64,7 +61,7 @@ Shader "Midnight Protocol/PS1 Surface"
                 VertexPositionInputs position = GetVertexPositionInputs(input.positionOS.xyz);
                 half3 normal = normalize(TransformObjectToWorldNormal(input.normalOS));
                 output.positionCS = position.positionCS;
-                if (output.positionCS.w > 0.001)
+                if (_WorldTile <= 0.0 && output.positionCS.w > 0.001)
                 {
                     float2 grid = max(_ScaledScreenParams.xy * 0.5, 1.0);
                     float2 ndc = output.positionCS.xy / output.positionCS.w;
@@ -81,7 +78,6 @@ Shader "Midnight Protocol/PS1 Surface"
                         (face.x > face.z ? position.positionWS.zy : position.positionWS.xy)) * _WorldTile;
                 }
                 output.uv = TRANSFORM_TEX(uv, _BaseMap);
-                output.affineUV = float3(output.uv, 1.0) * output.positionCS.w;
 
                 Light mainLight = GetMainLight();
                 half3 extra = VertexLighting(position.positionWS, normal) * 0.35h;
@@ -93,9 +89,7 @@ Shader "Midnight Protocol/PS1 Surface"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                float2 uvAffine = input.affineUV.xy / max(0.001, input.affineUV.z);
-                float2 uv = lerp(input.uv, uvAffine, _PsxAffineStrength);
-                half4 surface = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv) * _BaseColor;
+                half4 surface = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
                 clip(surface.a - _Cutoff);
 
                 half3 color = surface.rgb * input.lighting;
