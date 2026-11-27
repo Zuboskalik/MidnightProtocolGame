@@ -22,6 +22,7 @@ namespace MidnightProtocol.Tests
         private const string ScenePath = "Assets/_Project/Scenes/Store_Shift01.unity";
         private Keyboard keyboard;
         private Mouse mouse;
+        private TestInputFocus inputFocus;
         private PlayerInteractor player;
         private Transform view;
         private GameObject[] originalRoots = Array.Empty<GameObject>();
@@ -41,6 +42,7 @@ namespace MidnightProtocol.Tests
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
                 ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
             testScene = SceneManager.GetSceneAt(previousCount);
+            inputFocus = new TestInputFocus();
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
             player = testScene.GetRootGameObjects().Select(go => go.GetComponent<PlayerInteractor>()).Single(value => value != null);
@@ -190,6 +192,7 @@ namespace MidnightProtocol.Tests
                 InputSystem.RemoveDevice(keyboard);
             if (mouse != null)
                 InputSystem.RemoveDevice(mouse);
+            inputFocus?.Dispose();
             if (testScene.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(testScene);
             foreach (var root in originalRoots)

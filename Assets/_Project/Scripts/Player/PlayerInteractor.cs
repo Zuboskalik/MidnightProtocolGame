@@ -15,6 +15,7 @@ namespace MidnightProtocol.Player
         [SerializeField, RequiredReference] private Text prompt;
         [SerializeField] private LayerMask raycastMask = Physics.DefaultRaycastLayers;
 
+        private FirstPersonController controller;
         private InputAction interact;
         private InputAction primaryClick;
         private InputAction drop;
@@ -29,7 +30,7 @@ namespace MidnightProtocol.Player
         private void Start()
         {
             Inventory = GetComponent<HandInventory>();
-            var controller = GetComponent<FirstPersonController>();
+            controller = GetComponent<FirstPersonController>();
             interact = controller.FindAction("Interact");
             primaryClick = controller.FindAction("Attack");
             drop = controller.FindAction("Drop");
@@ -47,6 +48,7 @@ namespace MidnightProtocol.Player
                 target = FindTarget();
 
             var hasTarget = target != null;
+            crosshair.enabled = prompt.enabled = !controller.IsNotebookOpen;
             crosshair.rectTransform.sizeDelta = Vector2.one * (hasTarget ? 6f : 4f);
             crosshair.color = hasTarget ? new Color(1f, 0.83f, 0.47f) : Color.white;
             var binding = target is IPrimaryClickInteractable ? "[E / ЛКМ]" : "[E]";

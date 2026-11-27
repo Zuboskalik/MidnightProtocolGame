@@ -20,6 +20,7 @@ namespace MidnightProtocol.Tests
         private bool loadedForTest;
         private Keyboard keyboard;
         private Mouse mouse;
+        private TestInputFocus inputFocus;
 
         [UnityTest]
         public IEnumerator PlayerMovesAimsPicksUpAndDropsTheSceneMop()
@@ -33,6 +34,7 @@ namespace MidnightProtocol.Tests
                 loadedForTest = true;
             }
 
+            inputFocus = new TestInputFocus();
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
             var player = scene.GetRootGameObjects().Single(go => go.GetComponent<FirstPersonController>() != null);
@@ -104,6 +106,7 @@ namespace MidnightProtocol.Tests
                 InputSystem.RemoveDevice(keyboard);
             if (mouse != null)
                 InputSystem.RemoveDevice(mouse);
+            inputFocus?.Dispose();
             if (loadedForTest && scene.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(scene);
         }

@@ -163,7 +163,7 @@ namespace MidnightProtocol.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(pickup);
         }
 
-        private static Transform Child(Transform parent, string name, bool rectTransform = false)
+        internal static Transform Child(Transform parent, string name, bool rectTransform = false)
         {
             var child = parent.Find(name);
             if (child != null)
@@ -179,10 +179,10 @@ namespace MidnightProtocol.Editor
         private static Transform RequireChild(Transform parent, string name) =>
             parent.Find(name) ?? throw new InvalidOperationException($"В сцене отсутствует {name}.");
 
-        private static T Ensure<T>(GameObject obj) where T : Component =>
+        internal static T Ensure<T>(GameObject obj) where T : Component =>
             obj.TryGetComponent<T>(out var component) ? component : obj.AddComponent<T>();
 
-        private static void SetReference(SerializedObject component, string field, Object value)
+        internal static void SetReference(SerializedObject component, string field, Object value)
         {
             using var property = component.FindProperty(field);
             property.objectReferenceValue = value;
